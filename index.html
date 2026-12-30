@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Manager Next: a task manager for Windows that holds still</title>
+<meta name="claude:search" content="Website preview for Task Manager Next (TMN), a free, open source task manager for Windows. The first screen has two live lists to try: one re-sorts itself like Windows Task Manager, one holds still. Below are pictures of the app, its limits and the download.">
+<meta name="description" content="Free, open source task manager for Windows 10 and 11. Rows hold still, one row for each program, and plain words on what is slowing your PC down.">
+<meta property="og:title" content="Task Manager Next">
+<meta property="og:description" content="A task manager for Windows that holds still. Free and open source.">
+<meta property="og:image" content="https://taskmanagernext.com/img/share.png">
+<meta property="og:url" content="https://taskmanagernext.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://taskmanagernext.com/">
+<link rel="icon" href="img/icon.svg">
+<style>
+@font-face{font-family:"Barlow SC";font-weight:500;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow SC";font-weight:600;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--deep:#213c46;--deeper:#172b33;--ice:#a9c8d0;--pale:#e4eff2;--red:#e8595f;--ink:#16242b;--soft:#475962;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.brand{font-family:"Barlow SC","Bahnschrift","Segoe UI",sans-serif;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(44px,5.8vw,76px);line-height:.98;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(32px,4.2vw,52px);line-height:1.04;letter-spacing:-.01em;margin:0 0 16px}
+h3{font-size:23px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 14px;max-width:62ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:4px}
+.in{max-width:1200px;margin:0 auto;padding-inline:clamp(18px,4vw,40px)}
+section{padding-block:clamp(56px,8vw,104px)}
+.dark{background:var(--deep);color:#f2f8f9}
+.dark p{color:#c8dce1}
+header{background:var(--deep);color:#fff}
+header .in{display:flex;align-items:center;gap:28px;padding-block:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;text-decoration:none;margin-right:auto}
+.brand img{width:34px;height:34px;border-radius:8px;box-shadow:0 0 0 1px #ffffff2e}
+header nav{display:flex;gap:24px;font-size:16px}
+header nav a{white-space:nowrap;text-decoration:none;padding-block:10px}
+header nav a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:9px;background:var(--ice);color:#10232b;font-size:20px;text-decoration:none}
+.btn:hover{background:#c6dde3}
+.hero{padding-top:clamp(24px,3vw,40px)}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 64px;align-items:end;margin-bottom:clamp(32px,4vw,48px)}
+.top p{font-size:20px}
+.get{display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.get span{font-size:16px;color:#c8dce1}
+.try{display:flex;gap:10px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.try p{margin:0;font-size:19px;color:#fff;max-width:none}
+.try b{font-weight:600}
+.pause{font:600 16px Barlow,sans-serif;color:#fff;background:none;border:1px solid #ffffff59;border-radius:8px;min-height:44px;padding:0 18px;cursor:pointer}
+.pause:hover{background:#ffffff14}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.list{background:var(--deeper);border-radius:12px;padding:18px 18px 14px}
+.list h2{font-size:21px;letter-spacing:0;margin:0 0 10px}
+.rows{position:relative;height:calc(8*46px)}
+.row{position:absolute;inset:0 0 auto;height:46px;display:grid;grid-template-columns:minmax(0,1fr) 52px 100px;gap:12px;align-items:center;padding-left:10px;border-radius:7px;font-size:17px}
+.row.hog{background:#e8595f2b}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row i{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#c8dce1}
+.row button{white-space:nowrap;padding:0;font:400 16px Barlow,sans-serif;height:36px;border-radius:7px;border:1px solid #4a626c;background:#213c46;color:#fff;cursor:pointer}
+.row button:hover{border-color:var(--red);background:#5a3038}
+.row.gone span,.row.gone i{opacity:.45}
+.say{min-height:1.6em;margin:10px 0 0;padding-left:10px;font-size:17px;max-width:none}
+.note{font-size:15px;margin:20px 0 0;max-width:86ch}
+.shot{display:block;width:100%;height:auto;border-radius:10px;background:#1a2227}
+.lead{font-size:21px;color:var(--soft)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px;margin-top:40px}
+.four p,.facts p{font-size:17px;color:var(--soft);margin:0}
+.pale{background:var(--pale)}
+.pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:32px 64px;align-items:center}
+.pair+.pair{margin-top:clamp(56px,8vw,104px)}
+.pair.flip{grid-template-columns:minmax(0,8fr) minmax(0,5fr)}
+.pair p{font-size:19px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:36px}
+.end{background:var(--red);color:#1d0a0c}
+.end p{color:#1d0a0c;font-size:20px}
+.end .btn{background:#1b2f37;color:#fff}
+.end .btn:hover{background:#0f1f26}
+.end .get span{color:#1d0a0c}
+footer{background:var(--deeper);color:#c8dce1;font-size:16px;padding-block:36px}
+footer .in{display:flex;gap:12px 32px;flex-wrap:wrap}
+footer p{margin:0;flex-basis:100%;max-width:none}
+@media(max-width:900px){.top,.pair,.pair.flip{grid-template-columns:1fr}.four,.facts{grid-template-columns:1fr 1fr}.pair.flip .shot{order:2}}
+@media(max-width:700px){.lists,.facts,.four{grid-template-columns:1fr}header nav{gap:18px;width:100%;font-size:15px}header .in{gap:4px 20px;padding-block:14px 6px}body{font-size:17px}.list{padding:14px 10px 10px}.rows{height:calc(8*46px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<a class="brand" href="#top"><img src="img/icon.svg" alt="">Task Manager Next</a>
+<nav><a href="#what">What it does</a><a href="#before">Before you download</a><a href="https://github.com/aljaztajhman/tmn">Source code</a></nav>
+</div></header>
+<main id="top">
+<section class="dark hero"><div class="in">
+<div class="top">
+<h1>The task manager that holds still</h1>
+<div><p>See what is slowing your Windows PC down and end it, without the list running away from your mouse.</p>
+<div class="get"><a class="btn" href="https://github.com/aljaztajhman/tmn-downloads/releases/latest/download/TMN.exe">Download TMN.exe</a><span>Free and open source, for Windows 10 and 11.<br>One file, nothing to install.</span></div></div>
+</div>
+<div class="try"><p>Try it: <b>Video export</b> is using up this PC. End it in both lists.</p><button class="pause" id="pause">Pause the lists</button></div>
+<div class="lists">
+<div class="list" id="jump"><h2>A list that sorts itself</h2><div class="rows"></div><p class="say" role="status">Nothing ended yet.</p></div>
+<div class="list" id="still"><h2>Task Manager Next</h2><div class="rows"></div><p class="say" role="status">Nothing ended yet.</p></div>
+</div>
+<p class="note">Both lists are imitations with made-up programs. The left one behaves like Windows Task Manager sorted by CPU. Windows can hold still too, for as long as you keep Ctrl pressed.</p>
+</div></section>
+
+<section id="what"><div class="in">
+<h2>One row for each program, and an answer beside it</h2>
+<p class="lead">Your browser's dozens of processes are one entry. On the right, TMN says in plain words what is slowing the PC down, or that nothing is.</p>
+<img class="shot" src="img/programs.png" width="1160" height="640" alt="The Programs page: one row for each program with an End button, and a panel that says the processor is very busy and names the program behind it" style="margin-top:36px">
+<div class="four">
+<div><h3>End, always in the same spot</h3><p>It closes the whole program. If something is unsaved, TMN asks first. Ended the wrong thing? Press "Open again".</p></div>
+<div><h3>Slow down</h3><p>Keep a heavy program open, but give it at most a quarter of the processor.</p></div>
+<div><h3>What is this?</h3><p>For well-known programs, TMN says what they are and what you lose by ending them.</p></div>
+<div><h3>A lock where it matters</h3><p>Processes that Windows can't live without have a lock in place of the button.</p></div>
+</div>
+</div></section>
+
+<section class="pale"><div class="in">
+<div class="pair"><div><h2>It was slow an hour ago. What was it?</h2><p>The Performance page remembers the last 7 days: when the PC slowed down, for how long, and which programs were behind it. It can only see this while TMN is running, and it stays in one file on your PC.</p></div><img class="shot" src="img/performance.png" width="1160" height="640" loading="lazy" alt="The Performance page: earlier slowdowns with the programs behind them"></div>
+<div class="pair flip"><img class="shot" src="img/optimize.png" width="1160" height="640" loading="lazy" alt="The Optimize page: a photo editor is chosen, and two background programs would be closed"><div><h2>Make room for one thing</h2><p>On the Optimize page, choose the program you need now. TMN shows what else is using up the PC, asks those programs to close, and brings them back afterwards with one press.</p></div></div>
+<div class="pair"><div><h2>Find out what a slow <span style="white-space:nowrap">sign-in</span> is made of</h2><p>The Startup page lists everything that starts without you, including services and scheduled tasks. It can measure your next sign-in, recommend what to switch off, and say how much sooner the PC was ready after that.</p></div><img class="shot" src="img/startup.png" width="1160" height="640" loading="lazy" alt="The Startup page: how long the PC was busy after signing in, and the programs that slowed it down most"></div>
+</div></section>
+
+<section id="before"><div class="in">
+<h2>Before you download</h2>
+<div class="facts">
+<div><h3>Windows will warn you</h3><p>TMN isn't signed yet, so Windows says it doesn't know the publisher. Press "More info", then "Run anyway". With Smart App Control on, it may not run at all.</p></div>
+<div><h3>It has been tested on one PC</h3><p>That one runs Windows 11. TMN is made for Windows 10 and ARM PCs too, but hasn't been tried on them. If you do, please <a href="https://github.com/aljaztajhman/tmn/issues">say how it went</a>.</p></div>
+<div><h3>It sends nothing about you</h3><p>TMN goes online only to look for a new version on GitHub, once a day. You can switch that off.</p></div>
+<div><h3>It runs without admin rights</h3><p>When one action needs them, Windows asks for that action only.</p></div>
+<div><h3>It is light</h3><p>About 35 MB of memory with its window open and about 15 MB minimized, measured on the test PC.</p></div>
+<div><h3>You can take it out again</h3><p>Switch off what you enabled in its settings, then delete the file and the folder <span style="white-space:nowrap">%APPDATA%\TMN</span>.</p></div>
+</div>
+</div></section>
+
+<section class="end"><div class="in">
+<h2>Free, and yours to change</h2>
+<p>TMN is a gift: no paid version, no account, no ads. The code is open under the MIT licence.</p>
+<div class="get"><a class="btn" href="https://github.com/aljaztajhman/tmn-downloads/releases/latest/download/TMN.exe">Download TMN.exe</a><span><a href="https://github.com/aljaztajhman/tmn">Read the source code</a></span></div>
+</div></section>
+</main>
+<footer><div class="in"><a href="https://github.com/aljaztajhman/tmn">Source code</a><a href="https://github.com/aljaztajhman/tmn/issues">Report a problem</a><a href="https://github.com/aljaztajhman/tmn/blob/main/LICENSE">MIT licence</a><p>Made by aljaztajhman, with code written by Claude. Not connected with Microsoft. Windows is a trademark of Microsoft.</p></div></footer>
+<script>
+{
+const names=['Browser','Video export','Letter','Music player','Chat','File sync','Photo editor','Updater'];
+const reach=[70,62,48,22,52,58,60,50], H=46, HOG=1;
+const lists=['jump','still'].map(id=>{
+  const el=document.getElementById(id), box=el.querySelector('.rows'), say=el.querySelector('.say');
+  const rows=names.map((n,i)=>{
+    const r=document.createElement('div'); r.className='row'+(i===HOG?' hog':'');
+    const s=document.createElement('span'); s.textContent=n;
+    const v=document.createElement('i');
+    const b=document.createElement('button'); b.textContent='End'; b.setAttribute('aria-label','End '+n);
+    r.append(s,v,b); box.append(r); r.style.transform=`translateY(${i*H}px)`;
+    const o={r,v,b,i,dead:false};
+    b.addEventListener('click',()=>press(L,o));
+    return o;
+  });
+  const L={id,rows,say,misses:0,done:false}; return L;
+});
+function press(L,o){
+  if(o.dead){o.dead=false;o.r.classList.remove('gone');o.b.textContent='End';
+    if(o.i===HOG)L.done=false; L.say.textContent=names[o.i]+' is open again.';show();return}
+  o.dead=true;o.r.classList.add('gone');o.b.textContent='Open again';
+  if(o.i===HOG){L.done=true;const m=L.misses;L.misses=0;
+    L.say.textContent=m?`Got it, after ending ${m} other program${m>1?'s':''} first.`:'Got it, first time.';}
+  else{L.misses++;L.say.textContent=`That was ${names[o.i]}`+(o.i===2?', with an unsaved letter in it.':'. The row moved, or you missed.');
+    if(L.id==='still')L.say.textContent=o.i===2?'That was Letter. It has unsaved work, so the real TMN would ask first.':`That was ${names[o.i]}. Video export is the red row.`}
+  show();
+}
+let now=[14,47,2,3,8,11,9,3];
+function show(){
+  for(const L of lists){
+    const val=o=>o.dead?0:now[o.i];
+    for(const o of L.rows)o.v.textContent=val(o)+'%';
+    if(L.id==='jump')[...L.rows].sort((a,b)=>val(b)-val(a)).forEach((o,p)=>o.r.style.transform=`translateY(${p*H}px)`);
+  }
+}
+function tick(){
+  const raw=reach.map((m,i)=>i===HOG?26+Math.random()*34:Math.random()**2.4*m);
+  const sum=raw.reduce((a,b)=>a+b), k=97/Math.max(97,sum);
+  now=raw.map(x=>Math.round(x*k)); show();
+}
+const btn=document.getElementById('pause'); let timer=0;
+function run(on){clearInterval(timer);timer=on?setInterval(tick,1000):0;btn.textContent=on?'Pause the lists':'Start the lists'}
+btn.addEventListener('click',()=>run(!timer));
+show(); run(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+</script>
+</body>
+</html>
