@@ -22,11 +22,11 @@ namespace Tmn
         private readonly ObservableCollection<Row> _shown = new ObservableCollection<Row>();
         private readonly SectionRow[] _sections =
         {
-            new SectionRow { Section = Section.Apps, Title = "Apps", Open = true },
-            new SectionRow { Section = Section.Background, Title = "In the background", Open = true },
-            new SectionRow { Section = Section.Windows, Title = "Part of Windows", Open = false }
+            new SectionRow { Section = Section.Apps, Title = L.T("Apps"), Open = true },
+            new SectionRow { Section = Section.Background, Title = L.T("In the background"), Open = true },
+            new SectionRow { Section = Section.Windows, Title = L.T("Windows"), Open = false }
         };
-        private readonly Readout _cpu, _mem, _gpu, _disk, _down, _up;
+        private readonly Readout _cpu, _mem, _gpu, _disk, _down, _up, _net;
         private readonly DispatcherTimer _holdTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         private Snapshot _snap;
         private Thread _worker;
@@ -43,13 +43,15 @@ namespace Tmn
         public MainWindow()
         {
             InitializeComponent(); Voice.Watch(LoadTitle, LoadAfter, ToastText, UpdateSaid);
-            _cpu = Gauge("Processor", 100, Fmt.Pct); _mem = Gauge("Memory", 100, Fmt.Pct); _gpu = Gauge("Graphics", 100, Fmt.Pct);
-            _disk = Gauge("Disk", 100, Fmt.Pct); _down = Gauge("Download", 0, Fmt.Rate); _up = Gauge("Upload", 0, Fmt.Rate);
-            Gauges.ItemsSource = new[] { _cpu, _mem, _gpu, _disk, _down };
+            _cpu = Gauge(L.T("Processor"), 100, Fmt.Pct); _mem = Gauge(L.T("Memory"), 100, Fmt.Pct); _gpu = Gauge(L.T("Graphics"), 100, Fmt.Pct); _net = Gauge(L.T("Network"), 0, Fmt.Rate);
+            _disk = Gauge(L.T("Disk"), 100, Fmt.Pct); _down = Gauge(L.T("Download"), 0, Fmt.Rate); _up = Gauge(L.T("Upload"), 0, Fmt.Rate);
+            _cpu.Key = "Cpu"; _mem.Key = "Memory"; _gpu.Key = "Gpu"; _disk.Key = "Io"; _net.Key = "Net";
+            Gauges.ItemsSource = new[] { _cpu, _mem, _gpu, _disk, _net };
             Graphs.ItemsSource = new[] { _cpu, _mem, _gpu, _disk, _down, _up };
-            List.ItemsSource = _shown; Recent.ItemsSource = _recent; Burdens.ItemsSource = _burdens; OptPills.ItemsSource = _choices; RoomList.ItemsSource = _room; SparedList.ItemsSource = _spared; AwayList.ItemsSource = _away; SetupList.ItemsSource = _setups;
+            List.ItemsSource = _shown; Recent.ItemsSource = _recent; OptPills.ItemsSource = _choices; RoomList.ItemsSource = _room; SparedList.ItemsSource = _spared; AwayList.ItemsSource = _away; SetupList.ItemsSource = _setups;
             Width = Math.Min(Settings.Width, SystemParameters.WorkArea.Width); Height = Math.Min(Settings.Height, SystemParameters.WorkArea.Height);
             Topmost = Settings.Top;
+            Slot.Keep(Shelf); Glide.Watch(this); NumbersButton.IsChecked = Settings.Numbers; if (Settings.Sort != "Name") LiveRow.Measure = Settings.Sort;
             ShowSortHeads();
             _holdTimer.Tick += (s, e) => CheckHold();
             // Any movement inside the window holds the list, so nothing shifts while the pointer is on its way to a row.
@@ -75,7 +77,8 @@ namespace Tmn
         {
             new WindowInteropHelper(this).EnsureHandle();
             _source = (HwndSource)PresentationSource.FromVisual(this) ?? HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
-            _source.AddHook(Hook);
+            _source.AddHook(Hook); Shell.Scale = _source.CompositionTarget.TransformToDevice.M11;
+            DpiChanged += (s, e) => { Shell.Scale = e.NewDpi.DpiScaleX; foreach (var r in _rows.Values) r.AskIcon(); _iconOf = null; };
             int round = 2; Native.DwmSetWindowAttribute(_source.Handle, 33, ref round, 4);
             StartSlowdowns(); StartOptimize();
             _worker = new Thread(Work) { IsBackground = true, Name = "Sampler", Priority = ThreadPriority.AboveNormal };
@@ -121,7 +124,7 @@ namespace Tmn
             // A maximized borderless window hangs over the screen edge by the border size.
             Root.Margin = WindowState == WindowState.Maximized ? new Thickness(SystemParameters.WindowResizeBorderThickness.Left + SystemParameters.WindowNonClientFrameThickness.Left - 1) : new Thickness(0);
             MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
-            System.Windows.Automation.AutomationProperties.SetName(MaxButton, WindowState == WindowState.Maximized ? "Restore" : "Maximize");
+            System.Windows.Automation.AutomationProperties.SetName(MaxButton, WindowState == WindowState.Maximized ? L.T("Restore") : L.T("Maximize"));
         }
 
         private void OnClosing(object s, System.ComponentModel.CancelEventArgs e)
@@ -134,7 +137,7 @@ namespace Tmn
                 if (!Settings.SeenTray && _tray != null)
                 {
                     Settings.SeenTray = true; Settings.Save();
-                    _tray.ShowBalloonTip(4000, "TMN is still ready", _hotKey ? "Press Ctrl+Alt+Esc to open it." : "Click its icon to open it.", Forms.ToolTipIcon.None);
+                    _tray.ShowBalloonTip(4000, L.T("TMN is still ready"), _hotKey ? L.T("Press Ctrl+Alt+Esc to open it.") : L.T("Click its icon to open it."), Forms.ToolTipIcon.None);
                 }
             }
         }
@@ -165,7 +168,7 @@ namespace Tmn
         public void Dispose()
         {
             _stop = true; _wake.Set();
-            if (_slow != null) _slow.Finish(); if (_notice != null) _notice.Close();
+            if (_slow != null) _slow.Finish(); if (_past != null) _past.Finish(); if (_notice != null) _notice.Close();
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= PreferenceChanged; Microsoft.Win32.SystemEvents.SessionSwitch -= SessionSwitched;
             if (_source != null) Native.UnregisterHotKey(_source.Handle, 1);
             EndBalloon(); if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
@@ -194,8 +197,8 @@ namespace Tmn
             _tray = new Forms.NotifyIcon { Text = "TMN", Visible = true, Icon = OwnIcon() };
             _tray.MouseClick += (s, e) => { if (e.Button == Forms.MouseButtons.Left) BringUp(); };
             var m = new Forms.ContextMenuStrip();
-            m.Items.Add("Open TMN", null, (s, e) => BringUp());
-            m.Items.Add("Quit", null, (s, e) => Quit());
+            m.Items.Add(L.T("Open TMN"), null, (s, e) => BringUp());
+            m.Items.Add(L.T("Quit"), null, (s, e) => Quit());
             _tray.ContextMenuStrip = m;
         }
 
@@ -247,11 +250,13 @@ namespace Tmn
             using (var me = Process.GetCurrentProcess()) Native.SetProcessWorkingSetSize(me.Handle, new IntPtr(-1), new IntPtr(-1));
         }
 
+        private int _young = 3;
         private void Apply(Snapshot snap)
         {
             bool firstTime = _snap == null;
             _snap = snap;
             LiveRow.TotalMemory = snap.Stats.MemTotal;
+            if (snap.Stats.HasNet && !_hasNet) { _hasNet = true; FitColumns(); }
             foreach (var p in snap.Programs)
             {
                 ProgramRow row;
@@ -263,23 +268,25 @@ namespace Tmn
                     bool ended = row.State == EndState.Ended;
                     row.State = EndState.None;
                     if (ended && (snap.When - row.EndedAt).TotalSeconds < 4 && !row.Relaunched)   // nobody reopens something by hand that fast
-                        ShowToast(p.Name + " started again by itself. Another program or a Windows service is restarting it.", null, null);
+                        ShowToast(L.F("{0} started again by itself. Another program or a Windows service is restarting it.", p.Name), null, null);
                     row.Relaunched = false;
                 }
                 var held = _slower.Find(p.Key); row.Slowed = held != null && held.Running;
                 row.Update(p);
             }
+            // The first sample can't know yet how busy anyone is. Once it is known the list is put in order, unless someone already points at it.
+            if (_young > 0 && --_young == 0 && !_held && !List.IsMouseOver && List.SelectedItems.Count == 0) Resort();
             Refresh(firstTime);
             if (firstTime)
             {
                 // A newer TMN was downloaded, but Ctrl+Shift+Esc opens the copy made when that was switched on.
                 var older = Elevated.OlderCopy(Microsoft.Win32.RegistryHive.LocalMachine, Elevated.InstalledPath, Entry.Mine);
-                if (older != null) ShowToast("Ctrl+Shift+Esc still opens the older TMN " + older.ToString(3) + ".", "Update it", UpdateCopy);
+                if (older != null) ShowToast(L.F("Ctrl+Shift+Esc still opens the older TMN {0}.", older.ToString(3)), L.T("Update it"), UpdateCopy);
             }
             UpdateGauges(snap);
             UpdateLoad(snap);
             UpdateStartup();
-            UpdateSlowdowns();
+            UpdateSlowdowns(); UpdatePast(); UpdateMemory(snap);
             WatchSetups(snap); WatchMode(snap); UpdateOptimize();
             WatchHung();
             WatchDesktop();
@@ -357,17 +364,18 @@ namespace Tmn
                 var rows = _order.Items.Where(r => r.Section == s.Section && (!filtering || Matches(r, q))).ToList();
                 int alive = rows.Count(r => r.State != EndState.Ended && r.State != EndState.Closed);
                 s.Forced = filtering;
-                s.Count = Fmt.Count(alive, "program", "programs");
+                s.Count = s.Section == Section.Windows ? L.N(rows.Sum(r => r.Program.Procs.Count), "process", "processes") : L.N(alive, "program", "programs");
                 if (rows.Count == 0) continue;
                 found += rows.Count;
                 target.Add(s);
                 if (!s.Open && !filtering) continue;
-                foreach (var r in rows) { target.Add(r); if (r.Open && r.HasMany) target.AddRange(r.Children); }
+                foreach (var r in rows) { target.Add(r); if (r != _opened) continue; target.Add(_detail); if (r.HasMany) target.AddRange(r.Children); }
             }
+            if (_opened != null && !target.Contains(_opened)) { _opened.Open = false; _opened = null; }
             Sync(target);
             Empty.Visibility = found == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (found == 0) OfferToOpen(_onlyPids == null ? q : "");
-            if (found == 0) EmptyText.Text = _onlyWhy ?? "Nothing running matches \u201C" + q + "\u201D.";
+            if (found == 0) EmptyText.Text = _onlyWhy ?? L.F("Nothing running matches \u201C{0}\u201D.", q);
         }
 
         private bool Matches(ProgramRow r, string q)
@@ -425,6 +433,7 @@ namespace Tmn
                 case "Memory": c = b.Program.Memory.CompareTo(a.Program.Memory); break;
                 case "Gpu": c = b.AvgGpu.CompareTo(a.AvgGpu); break;
                 case "Io": c = b.AvgIo.CompareTo(a.AvgIo); break;
+                case "Net": c = b.AvgNet.CompareTo(a.AvgNet); break;
             }
             if (c == 0) c = string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
             return c != 0 ? c : string.CompareOrdinal(a.Key, b.Key);
@@ -440,7 +449,7 @@ namespace Tmn
         private void Sort_Click(object s, RoutedEventArgs e)
         {
             Settings.Sort = (string)((FrameworkElement)s).Tag;
-            ShowSortHeads();
+            if (Settings.Sort != "Name") { _own = null; _picked = _trouble != null; Show(Settings.Sort); } else ShowSortHeads();
             Resort();
             if (_shown.Count > 0) List.ScrollIntoView(_shown[0]);
         }
@@ -448,26 +457,27 @@ namespace Tmn
 
         private void ShowSortHeads()
         {
-            foreach (var h in new[] { Tuple.Create(HeadName, "Name"), Tuple.Create(HeadCpu, "Processor"), Tuple.Create(HeadMem, "Memory"), Tuple.Create(HeadGpu, "Graphics"), Tuple.Create(HeadIo, "Read/write") })
+            foreach (var g in new[] { _cpu, _mem, _gpu, _disk, _net }) g.Chosen = g.Key == LiveRow.Measure;
+            foreach (var h in new[] { Tuple.Create(HeadName, L.T("Name")), Tuple.Create(HeadCpu, L.T("Processor")), Tuple.Create(HeadMem, L.T("Memory")), Tuple.Create(HeadGpu, L.T("Graphics")), Tuple.Create(HeadIo, L.T("Read/write")), Tuple.Create(HeadNet, L.T("Network")) })
             {
                 bool on = (string)h.Item1.Tag == Settings.Sort;
                 h.Item1.Content = h.Item2;
                 h.Item1.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal;
                 if (on) h.Item1.SetResourceReference(ForegroundProperty, "Ink"); else h.Item1.ClearValue(ForegroundProperty);
-                System.Windows.Automation.AutomationProperties.SetName(h.Item1, "Sort by " + h.Item2.ToLower() + (on ? ", current" : ""));
+                System.Windows.Automation.AutomationProperties.SetName(h.Item1, L.F(on ? "Sort by {0}, current" : "Sort by {0}", h.Item2.ToLower()));
             }
         }
 
         private void UpdateFooter()
         {
-            string by = Settings.Sort == "Name" ? "name" : Settings.Sort == "Cpu" ? "processor use" : Settings.Sort == "Memory" ? "memory" : Settings.Sort == "Gpu" ? "graphics use" : "reading and writing";
-            string t = "Sorted by " + by + " at " + _sortedAt.ToString("t") + ". Rows stay put until you sort again.";
+            string by = Settings.Sort == "Name" ? L.T("name") : Settings.Sort == "Cpu" ? L.T("processor use") : Settings.Sort == "Memory" ? L.T("memory") : Settings.Sort == "Gpu" ? L.T("graphics use") : Settings.Sort == "Net" ? L.T("network use") : L.T("reading and writing");
+            string t = L.F("Sorted by {0} at {1}. Nothing moves until you sort again.", by, _sortedAt.ToString("t"));
             if (_held && (_order.WaitingCount > 0 || _order.GoneCount > 0))
             {
                 var parts = new List<string>();
-                if (_order.WaitingCount > 0) parts.Add(Fmt.Count(_order.WaitingCount, "new program", "new programs"));
-                if (_order.GoneCount > 0) parts.Add(_order.GoneCount + " closed");
-                t = "Holding still while you point. " + string.Join(", ", parts) + " will update when you move away.";
+                if (_order.WaitingCount > 0) parts.Add(L.N(_order.WaitingCount, "new program", "new programs"));
+                if (_order.GoneCount > 0) parts.Add(L.F("{0} closed", _order.GoneCount));
+                t = L.F("Holding still while you point. {0} will update when you move away.", string.Join(", ", parts));
             }
             if (Footer.Text != t) Footer.Text = t;
             ResortButton.IsEnabled = _order.OutOfPlace(Compare) > 0;
@@ -480,24 +490,28 @@ namespace Tmn
             _cpu.History.Add(s.Cpu); _cpu.Value = s.Cpu.ToString("0") + "%"; _cpu.Hot = s.Cpu >= 85;
             double mem = s.MemTotal == 0 ? 0 : 100.0 * s.MemUsed / s.MemTotal;
             _mem.History.Add(mem); _mem.Value = mem.ToString("0") + "%"; _mem.Hot = mem >= 88;
-            _gpu.History.Add(s.Gpu); _gpu.Value = s.HasGpu ? s.Gpu.ToString("0") + "%" : "None"; _gpu.Hot = s.Gpu >= 90;
+            _gpu.History.Add(s.Gpu); _gpu.Value = s.HasGpu ? s.Gpu.ToString("0") + "%" : L.T("None"); _gpu.Hot = s.Gpu >= 90;
             _disk.History.Add(s.DiskActive); _disk.Value = s.DiskActive.ToString("0") + "%"; _disk.Hot = s.DiskActive >= 90;
             _down.History.Add(s.NetDown); _down.Value = Fmt.Rate(s.NetDown); _up.History.Add(s.NetUp); _up.Value = Fmt.Rate(s.NetUp);
 
-            Blame(_cpu, r => r.AvgCpu, 2, Fmt.Pct, s.Processes + " processes");
-            Blame(_mem, r => r.Program.Memory, 1, v => Fmt.Bytes(v), Fmt.Bytes(s.MemUsed) + " of " + Fmt.Bytes(s.MemTotal));
-            Blame(_gpu, r => r.AvgGpu, 2, Fmt.Pct, s.HasGpu ? "" : "No graphics counters here");
+            Blame(_cpu, r => r.AvgCpu, 2, Fmt.Pct, L.F("{0} processes", s.Processes));
+            Blame(_mem, r => r.Program.Memory, 1, v => Fmt.Bytes(v), L.F("{0} of {1}", Fmt.Bytes(s.MemUsed), Fmt.Bytes(s.MemTotal)));
+            Blame(_gpu, r => r.AvgGpu, 2, Fmt.Pct, s.HasGpu ? "" : L.T("No graphics counters here"));
             // What a program reads can come from memory without touching the disk. Nobody is named for more than the disk really did.
             _diskAvg += (s.DiskBytes - _diskAvg) * .2;
-            Blame(_disk, r => r.AvgIo <= _diskAvg * 1.3 ? r.AvgIo : 0, 2e6, Fmt.Rate, Fmt.Rate(s.DiskBytes) + " in total");
-            _down.Detail = Fmt.Rate(s.NetUp) + " upload"; _up.Story = "Everything this PC sends"; _down.Story = "Everything this PC receives";
-            foreach (Readout g in Gauges.Items) g.Tick();
+            Blame(_disk, r => r.AvgIo <= _diskAvg * 1.3 ? r.AvgIo : 0, 2e6, Fmt.Rate, L.F("{0} in total", Fmt.Rate(s.DiskBytes)));
+            Blame(_down, r => r.AvgNet, 20e3, Fmt.Rate, "");
+            _down.Detail = L.F("{0} upload", Fmt.Rate(s.NetUp)); _up.Story = L.T("Everything this PC sends"); _down.Story = _down.Culprit == null ? L.T("Everything this PC receives") : L.F("{0} sends and receives the most, {1}", _down.Culprit.Name, Fmt.Rate(_down.Culprit.AvgNet));
+            foreach (Readout g in Graphs.Items) g.Tick();
+            _cpu.Short = _cpu.Value; _mem.Short = Fmt.Bytes(s.MemUsed); _gpu.Short = _gpu.Value; _disk.Short = _disk.Value; _net.Short = Fmt.Rate(s.NetDown + s.NetUp);
+            _net.Detail = L.F("{0} download, {1} upload", Fmt.Rate(s.NetDown), Fmt.Rate(s.NetUp));
+            // Reading and network have no fixed top, so the longest line is the one who does the most.
+            LiveRow.FullIo = Math.Max(20e6, _rows.Values.Max(r => r.State == EndState.None ? r.Program.IoRate : 0)); LiveRow.FullNet = Math.Max(1e6, _rows.Values.Max(r => r.State == EndState.None ? r.Program.NetRate : 0));
 
             if (PagePerformance.Visibility == Visibility.Visible && CoresButton.IsChecked == true)
             {
-                Cores.ItemsSource = s.Cores.Select((c, i) => new { Height = Math.Max(1, c * .64), Tip = "Core " + (i + 1) + ": " + Fmt.Pct(c) }).ToList();
-                PerfFacts.Text = Fmt.Count(s.Processes, "process", "processes") + ", " + Fmt.Count(s.Threads, "thread", "threads") + " and " + Fmt.Count(s.Handles, "handle", "handles") + ". This PC has been on for " + Fmt.Span(s.Uptime) + ".\n" +
-                    "Windows has promised " + Fmt.Bytes(s.CommitUsed) + " of memory to programs, out of " + Fmt.Bytes(s.CommitLimit) + " it could. It keeps " + Fmt.Bytes(s.MemCached) + " of recent files in memory and gives that back when needed.";
+                Cores.ItemsSource = s.Cores.Select((c, i) => new { Height = Math.Max(1, c * .64), Tip = L.F("Core {0}: {1}", i + 1, Fmt.Pct(c)) }).ToList();
+                PerfFacts.Text = L.F("{0}, {1} and {2}. This PC has been on for {3}.\nWindows has promised {4} of memory to programs, out of {5} it could. It keeps {6} of recent files in memory and gives that back when needed.", L.N(s.Processes, "process", "processes"), L.N(s.Threads, "thread", "threads"), L.N(s.Handles, "handle", "handles"), Fmt.Span(s.Uptime), Fmt.Bytes(s.CommitUsed), Fmt.Bytes(s.CommitLimit), Fmt.Bytes(s.MemCached));
             }
         }
 
@@ -515,7 +529,7 @@ namespace Tmn
             if (g.Culprit != null && top != null && g.Culprit != top && _rows.ContainsKey(g.Culprit.Key) && g.Culprit.State == EndState.None && by(g.Culprit) > best * .8) { top = g.Culprit; best = by(top); }
             g.Culprit = top;
             g.Detail = detail.Length > 0 ? detail : null;
-            g.Story = top == null ? (detail.Length > 0 ? detail : "Nothing heavy") : top.Name + " uses " + show(best) + (g == _mem ? ", " + detail + " in use" : ", the most");
+            g.Story = top == null ? (detail.Length > 0 ? detail : L.T("Nothing heavy")) : g == _mem ? L.F("{0} uses {1}, {2} in use", top.Name, show(best), detail) : L.F("{0} uses {1}, the most", top.Name, show(best));
         }
 
         private void Reveal(ProgramRow r)
@@ -526,7 +540,7 @@ namespace Tmn
             if (!sec.Open) { sec.Open = true; Lay(); }
             if (!_shown.Contains(r)) return;
             List.SelectedItems.Clear(); List.SelectedItem = r;
-            List.ScrollIntoView(r);
+            Open(r); List.ScrollIntoView(r);
         }
 
         // ------------------------------------------------------------------ search
@@ -540,8 +554,8 @@ namespace Tmn
             if (num != null)
             {
                 _onlyPids = new HashSet<int>();
-                if (int.TryParse(num, out port) && port > 0 && port < 65536) { _onlyPids = Ports.PidsOn(port); _onlyWhy = "Nothing is using port " + port + "."; }
-                else _onlyWhy = "Type a port number after the colon, like :3000.";
+                if (int.TryParse(num, out port) && port > 0 && port < 65536) { _onlyPids = Ports.PidsOn(port); _onlyWhy = L.F("Nothing is using port {0}.", port); }
+                else _onlyWhy = L.T("Type a port number after the colon, like :3000.");
             }
             SearchClear.Visibility = Search.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             TabPrograms.IsChecked = true;
@@ -572,7 +586,7 @@ namespace Tmn
 
         private void FileLock_Click(object s, RoutedEventArgs e)
         {
-            var d = new Microsoft.Win32.OpenFileDialog { Title = "Which file is stuck?", CheckFileExists = true, Multiselect = true };
+            var d = new Microsoft.Win32.OpenFileDialog { Title = L.T("Which file is stuck?"), CheckFileExists = true, Multiselect = true };
             if (d.ShowDialog(this) == true) FindFileUsers(d.FileNames);
         }
 
@@ -581,9 +595,9 @@ namespace Tmn
         private async void FindFileUsers(string[] paths)
         {
             int mine = ++_fileSearch;   // only the last thing dropped counts
-            string name = paths.Length == 1 ? System.IO.Path.GetFileName(paths[0].TrimEnd('\\')) : paths.Length + " files";
+            string name = paths.Length == 1 ? System.IO.Path.GetFileName(paths[0].TrimEnd('\\')) : L.F("{0} files", paths.Length);
             if (name.Length == 0) name = paths[0];   // a whole drive
-            ShowToast("Looking for what is using " + name + "\u2026", null, null); _toastTimer.Stop();
+            ShowToast(L.F("Looking for what is using {0}\u2026", name), null, null); _toastTimer.Stop();
             int count = 0; bool all = true; HashSet<int> pids = null;
             try
             {
@@ -602,19 +616,19 @@ namespace Tmn
             }
             catch (Exception e) { Log.Write(e); }
             if (mine != _fileSearch || _closed) return;
-            if (pids == null) { ShowToast("Windows couldn\u2019t say what is using " + name + ".", null, null); return; }
+            if (pids == null) { ShowToast(L.F("Windows couldn\u2019t say what is using {0}.", name), null, null); return; }
             if (pids.Count == 0)
             {
-                ShowToast(count == 0 ? (all ? "There are no files in " + name + " to check." : "TMN may not look inside " + name + ".")
-                    : all ? "Nothing is using " + name + "." : "Nothing is using the " + count.ToString("N0") + " files TMN could check in " + name + ". It couldn\u2019t check all of them.", null, null);
+                ShowToast(count == 0 ? (all ? L.F("There are no files in {0} to check.", name) : L.F("TMN may not look inside {0}.", name))
+                    : all ? L.F("Nothing is using {0}.", name) : L.F("Nothing is using the {0} files TMN could check in {1}. It couldn\u2019t check all of them.", count.ToString("N0"), name), null, null);
                 return;
             }
             TabPrograms.IsChecked = true;
             Search.Text = "";
-            _onlyPids = pids; _onlyWhy = "The program using " + name + " has closed.";
+            _onlyPids = pids; _onlyWhy = L.F("The program using {0} has closed.", name);
             SearchClear.Visibility = Visibility.Visible;
             Lay();
-            ShowToast("Showing what is using " + name + ".", "Show all programs", ClearSearch);
+            ShowToast(L.F("Showing what is using {0}.", name), L.T("Show all programs"), ClearSearch);
         }
 
         // Drag the target onto any window to find its program.
@@ -631,7 +645,7 @@ namespace Tmn
             {
                 int pid = WindowPick.PidUnderPointer();
                 over = pid == self ? null : _order.Items.FirstOrDefault(r => r.Program.Procs.Exists(p => p.Pid == pid));
-                PickHint.Text = over == null ? "Let go over a window." : over.Name;
+                PickHint.Text = over == null ? L.T("Let go over a window.") : over.Name;
             };
             up = (a, b) => { done(); PickButton.ReleaseMouseCapture(); if (over != null) { Reveal(over); Activate(); } };
             lost = (a, b) => done();
@@ -656,7 +670,7 @@ namespace Tmn
                 if (CancelQuestions()) { }
                 else if (Toast.Visibility == Visibility.Visible) HideToast();
                 else if (_onlyPids != null || Search.Text.Length > 0) ClearSearch();
-                else List.SelectedItems.Clear();
+                else if (List.SelectedItems.Count > 0) List.SelectedItems.Clear(); else Open(null);
             }
         }
 
@@ -669,35 +683,60 @@ namespace Tmn
 
         private void List_KeyDown(object s, KeyEventArgs e)
         {
-            _lastKey = DateTime.UtcNow;
+            _lastKey = DateTime.UtcNow; if (e.Key == Key.Up || e.Key == Key.Down || e.Key == Key.PageUp || e.Key == Key.PageDown || e.Key == Key.Home || e.Key == Key.End) _walked = DateTime.UtcNow;
             var prog = List.SelectedItem as ProgramRow;
             if (e.Key == Key.Delete) { if (!e.IsRepeat) EndSelected(); e.Handled = true; }
             else if (prog != null && (e.Key == Key.Right || e.Key == Key.Left || e.Key == Key.Enter))
             {
-                bool open = e.Key == Key.Enter ? !prog.Open : e.Key == Key.Right;
-                if (prog.HasMany) SetOpen(prog, open);
+                if (e.OriginalSource is ButtonBase) return;   // a button in the details
+                SetOpen(prog, e.Key == Key.Enter ? !prog.Open : e.Key == Key.Right);
                 e.Handled = true;
             }
         }
 
-        private void List_DoubleClick(object s, MouseButtonEventArgs e)
-        {
-            var d = e.OriginalSource as DependencyObject;
-            while (d != null && !(d is ListBoxItem)) { if (d is ButtonBase) return; d = VisualTreeHelper.GetParent(d); }
-            var item = d as ListBoxItem;
-            var r = item == null ? null : item.DataContext as ProgramRow;
-            if (r != null && r.HasMany) SetOpen(r, !r.Open);
-        }
-
         private void Expand_Click(object s, RoutedEventArgs e) { var r = ((FrameworkElement)s).DataContext as ProgramRow; if (r != null) SetOpen(r, !r.Open); }
-
         private void SetOpen(ProgramRow r, bool open)
         {
             if (r.Open == open) return;
-            r.Open = open;
-            if (open) { r.Children.Clear(); r.UpdateChildren(false); }
-            Lay();
+            if (open && (List.SelectedItems.Count != 1 || List.SelectedItem != r)) { _walked = DateTime.UtcNow; List.SelectedItems.Clear(); List.SelectedItem = r; }
+            Open(open ? r : null);
         }
+
+        // ------------------------------------------------------------------ one program at a time shows its details, under its row
+        private ProgramRow _opened; private readonly DetailRow _detail = new DetailRow(); private DateTime _walked = DateTime.MinValue;
+        private void Open(ProgramRow r)
+        {
+            if (r == _opened) { UpdateDetails(); return; }
+            // What was open above this row closes, and everything below it would jump up. The list is scrolled by as much, so the row stays under the pointer.
+            var view = r == null ? null : ViewOf(List); double before = view == null ? 0 : TopOf(r, view);
+            if (_opened != null) _opened.Open = false;
+            _opened = r;
+            if (r != null) { r.Open = true; r.Children.Clear(); r.UpdateChildren(false); FillOne(r); }
+            Lay(); UpdateDetails();
+            if (view == null) return;
+            List.UpdateLayout(); double after = TopOf(r, view);
+            if (!double.IsNaN(before) && !double.IsNaN(after) && Math.Abs(after - before) > .5) { view.ScrollToVerticalOffset(view.VerticalOffset + after - before); List.UpdateLayout(); }
+            // Bring the details into view, but never so far that the row itself leaves its place at the top.
+            double top = TopOf(r, view); var c = List.ItemContainerGenerator.ContainerFromItem(_detail) as FrameworkElement; if (double.IsNaN(top)) return;
+            double need = c == null ? 120 : top + 46 + c.ActualHeight - view.ViewportHeight;
+            if (need > 0 && !List.IsMouseOver) view.ScrollToVerticalOffset(view.VerticalOffset + Math.Min(need, top)); else if (need > 0) Glide.Move(view, Math.Min(need, top), SystemParameters.ClientAreaAnimation);
+        }
+        private double TopOf(ProgramRow r, ScrollViewer view)
+        {
+            var c = List.ItemContainerGenerator.ContainerFromItem(r) as FrameworkElement;
+            return c == null || !c.IsVisible ? double.NaN : c.TranslatePoint(new Point(0, 0), view).Y;
+        }
+        private static ScrollViewer ViewOf(DependencyObject d)
+        {
+            var v = d as ScrollViewer; if (v != null) return v;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) { v = ViewOf(VisualTreeHelper.GetChild(d, i)); if (v != null) return v; }
+            return null;
+        }
+        /// <summary>A click on the details is not a click on a row of the list.</summary>
+        private void Detail_Down(object s, MouseButtonEventArgs e) { e.Handled = true; }
+
+        private void Numbers_Click(object s, RoutedEventArgs e) { Settings.Numbers = NumbersButton.IsChecked == true; FitColumns(); }
+        private void ChooseNone_Click(object s, RoutedEventArgs e) { List.SelectedItems.Clear(); }
 
         private void Section_Click(object s, RoutedEventArgs e) { var r = ((FrameworkElement)s).DataContext as SectionRow; if (r != null) { r.Open = !r.Open; Lay(); } }
 
@@ -710,18 +749,22 @@ namespace Tmn
             PageOptimize.Visibility = TabOptimize.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             if (TabOptimize.IsChecked == true) LoadOptimize();
             if (TabStartup.IsChecked == true) LoadStartup();
-            if (TabPerformance.IsChecked == true) { UpdateSlowdowns(true); Cores.ItemsSource = null; }
+            if (TabPerformance.IsChecked == true) { UpdateSlowdowns(true); UpdatePast(true); if (_snap != null) UpdateMemory(_snap); Cores.ItemsSource = null; }
         }
 
+        private bool _hasNet;
         private void FitColumns()
         {
-            double list = ActualWidth - 324;   // the side panel
-            Resources["Roomy"] = list < 560 ? Visibility.Collapsed : Visibility.Visible;   // a cut-off "11 proc" helps nobody
-            Resources["GaugeSize"] = ActualWidth < 1000 ? 21.0 : 26.0;
-            Resources["WIo"] = new GridLength(list < 760 ? 0 : 92);
-            Resources["WGpu"] = new GridLength(list < 640 ? 0 : 74);
-            HeadIo.Visibility = list < 760 ? Visibility.Collapsed : Visibility.Visible;
-            HeadGpu.Visibility = list < 640 ? Visibility.Collapsed : Visibility.Visible;
+            double w = ActualWidth; bool all = Settings.Numbers, small = w < 1000, tiny = w < 900;
+            Resources["Headline"] = w < 860 ? 22.0 : small ? 26.0 : 30.0; AnswerArea.Height = ActualHeight < 620 ? 150 : 172;
+            Resources["OneVis"] = all ? Visibility.Collapsed : Visibility.Visible; Resources["ManyVis"] = Heads.Visibility = all ? Visibility.Visible : Visibility.Collapsed;
+            GridLength none = new GridLength(0), one = new GridLength(1, GridUnitType.Star);
+            Resources["WName"] = new GridLength(small ? 172 : 212); Resources["WCtl"] = new GridLength(small ? 126 : 132); Resources["WOne"] = all ? none : new GridLength(small ? 86 : 90);
+            Resources["WWords"] = all ? none : one; Resources["WordsMax"] = Math.Max(120, w - (small ? 610 : 680));
+            Resources["WCpu"] = Resources["WMem"] = Resources["WGpu"] = Resources["WIo"] = all ? one : none; Resources["WNet"] = all && _hasNet ? one : none; HeadNet.Visibility = _hasNet ? Visibility.Visible : Visibility.Collapsed;
+            Footer.Visibility = tiny ? Visibility.Collapsed : Visibility.Visible; ShowEarlier();
+            SearchBox.Width = tiny ? 146 : small ? 240 : 290; SearchHint.Text = L.T(tiny ? "Find a program" : "Find a program, or a port like :3000");
+            foreach (var t in new[] { TabPrograms, TabPerformance, TabStartup, TabOptimize }) t.FontSize = tiny ? 17 : 19;
         }
 
         private void Minimize_Click(object s, RoutedEventArgs e) { WindowState = WindowState.Minimized; }

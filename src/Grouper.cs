@@ -112,11 +112,12 @@ namespace Tmn
             var id = main.Id;
             g.Path = id.Path; g.AppId = id.AppId; g.Publisher = id.Company;
 
-            int frozen = 0;
+            int frozen = 0; double net = 0; bool unread = false;
             foreach (var p in g.Procs)
             {
                 g.Cpu += p.Cpu; g.Memory += p.PrivateBytes; g.IoRate += p.IoRate;
                 g.Gpu += p.Gpu;
+                if (p.NetRate > 0) net += p.NetRate; else if (p.NetRate < 0) unread = true;
                 if (p.Frozen) frozen++;
                 if (p.Windows != null)
                     foreach (var w in p.Windows)
@@ -125,6 +126,7 @@ namespace Tmn
                         if (LooksUnsaved(w.Title)) g.UnsavedTitle = w.Title;
                     }
             }
+            g.NetRate = net > 0 || !unread ? net : -1;   // a 0 would be a guess when Windows keeps part of the program to itself
             g.Gpu = Math.Min(100, g.Gpu); g.Cpu = Math.Min(100, g.Cpu);
             g.Frozen = frozen == g.Procs.Count;
             // Windows puts store apps to sleep by itself when they are out of sight. Nobody froze those.
@@ -136,7 +138,7 @@ namespace Tmn
             g.Section = SectionOf(g);
             g.Safety = SafetyOf(g, out g.SafetyReason);
             g.Name = NameOf(g);
-            if (g.Key.EndsWith("|session" + main.Session)) g.Name += main.Session == 0 ? " (service)" : " (another user)";
+            if (g.Key.EndsWith("|session" + main.Session)) g.Name = L.F(main.Session == 0 ? "{0} (service)" : "{0} (another user)", g.Name);
             if (ScriptHosts.Contains(main.Name) && g.Procs.Count > 1)
             {
                 var pids = new HashSet<int>();
@@ -145,7 +147,7 @@ namespace Tmn
                 foreach (var p in g.Procs) if (p.Name == main.Name && !pids.Contains(p.ParentPid)) roots++;
                 g.Separate = Math.Max(1, roots);
                 if (roots > 1 && g.SafetyReason == null)
-                    g.SafetyReason = roots + " separate things run on " + g.Name + ". Open the row to end just one of them.";
+                    g.SafetyReason = L.F("{0} separate things run on {1}. Open the row to end just one of them.", roots, g.Name);
             }
             foreach (var p in g.Procs) p.Label = LabelOf(p, g, services);
         }
@@ -180,32 +182,32 @@ namespace Tmn
             reason = null;
             if (p.Pid <= 4 || p.Id.Critical)
             {
-                reason = "Windows stops working the moment this ends, so TMN won't end it.";
+                reason = L.T("Windows stops working the moment this ends, so TMN won't end it.");
                 return Safety.Locked;
             }
             // A stranger using a Windows name from another folder gets no protection.
             if (LockedNames.Contains(p.Name) && (p.Id.Path == null || p.Id.InWindowsDir))
             {
                 reason = Eq(p.Name, "svchost.exe")
-                    ? "This runs Windows services such as sound, network and updates, so TMN won't end it."
-                    : "Ending this would crash Windows or sign you out, so TMN won't end it.";
+                    ? L.T("This runs Windows services such as sound, network and updates, so TMN won't end it.")
+                    : L.T("Ending this would crash Windows or sign you out, so TMN won't end it.");
                 return Safety.Locked;
             }
             if (p.Session == 0 && Services.Shielded.Contains(p.Pid))
             {
-                reason = "Windows protects this from being ended, even by an admin. Security software often runs like that.";
+                reason = L.T("Windows protects this from being ended, even by an admin. Security software often runs like that.");
                 return Safety.Locked;
             }
             if (IsOthers(p))
             {
-                reason = "This belongs to another person who is signed in to this PC. They would lose what they haven't saved.";
+                reason = L.T("This belongs to another person who is signed in to this PC. They would lose what they haven't saved.");
                 return Safety.Confirm;
             }
             if (p.Id.InWindowsDir && !UserTools.Contains(p.Name) && p.Windows == null)
             {
                 reason = p.Id.Company.Length == 0 || p.Id.Company.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)
-                    ? "This is part of Windows. It usually starts again by itself."
-                    : "This belongs to a device driver. Something like sound or the touchpad may stop until you restart.";
+                    ? L.T("This is part of Windows. It usually starts again by itself.")
+                    : L.T("This belongs to a device driver. Something like sound or the touchpad may stop until you restart.");
                 return Safety.Confirm;
             }
             return Safety.Free;
@@ -216,7 +218,7 @@ namespace Tmn
             reason = null;
             if (g.IsShell)
             {
-                reason = "The taskbar, the desktop and your folder windows. TMN restarts it instead of ending it.";
+                reason = L.T("The taskbar, the desktop and your folder windows. TMN restarts it instead of ending it.");
                 return Safety.Confirm;
             }
             var worst = Safety.Free;
@@ -227,7 +229,7 @@ namespace Tmn
                 if (s == Safety.Confirm && p != g.Main) continue;   // a console window or web view doesn't make its program part of Windows
                 if (s > worst) { worst = s; reason = r; }
             }
-            if (g.Section == Section.Windows && worst == Safety.Free) { worst = Safety.Confirm; reason = "This is part of Windows. It usually starts again by itself."; }
+            if (g.Section == Section.Windows && worst == Safety.Free) { worst = Safety.Confirm; reason = L.T("This is part of Windows. It usually starts again by itself."); }
             if (g.Section == Section.Apps && worst == Safety.Confirm) { worst = Safety.Free; reason = null; }
             return worst;
         }
@@ -235,9 +237,9 @@ namespace Tmn
         private static string NameOf(Program g)
         {
             var id = g.Main.Id;
-            if (g.IsShell) return "Windows Explorer";
-            if (Eq(g.Main.Name, "svchost.exe") && id.InWindowsDir) return "Windows services";
-            if (g.Main.Pid == 4) return "Windows kernel";
+            if (g.IsShell) return L.T("Windows Explorer");
+            if (Eq(g.Main.Name, "svchost.exe") && id.InWindowsDir) return L.T("Windows services");
+            if (g.Main.Pid == 4) return L.T("Windows kernel");
             if (id.AppId != null)
             {
                 string n = Shell.AppName(id.AppId);
@@ -263,25 +265,25 @@ namespace Tmn
                 {
                     switch (t)
                     {
-                        case "renderer": return cl.IndexOf("--extension-process", StringComparison.Ordinal) >= 0 ? "Extension" : "Page or tab";
-                        case "gpu-process": return "Graphics";
-                        case "crashpad-handler": return "Crash reporter";
+                        case "renderer": return cl.IndexOf("--extension-process", StringComparison.Ordinal) >= 0 ? L.T("Extension") : L.T("Page or tab");
+                        case "gpu-process": return L.T("Graphics");
+                        case "crashpad-handler": return L.T("Crash reporter");
                         case "utility":
                             string sub = Arg(cl, "--utility-sub-type=");
                             if (sub != null)
                             {
-                                if (sub.IndexOf("Network", StringComparison.Ordinal) >= 0) return "Network";
-                                if (sub.IndexOf("Audio", StringComparison.Ordinal) >= 0) return "Sound";
-                                if (sub.IndexOf("Storage", StringComparison.Ordinal) >= 0) return "Storage";
-                                if (sub.IndexOf("Video", StringComparison.Ordinal) >= 0) return "Video";
+                                if (sub.IndexOf("Network", StringComparison.Ordinal) >= 0) return L.T("Network");
+                                if (sub.IndexOf("Audio", StringComparison.Ordinal) >= 0) return L.T("Sound");
+                                if (sub.IndexOf("Storage", StringComparison.Ordinal) >= 0) return L.T("Storage");
+                                if (sub.IndexOf("Video", StringComparison.Ordinal) >= 0) return L.T("Video");
                             }
-                            return "Helper";
-                        default: return "Helper";
+                            return L.T("Helper");
+                        default: return L.T("Helper");
                     }
                 }
                 if (ScriptHosts.Contains(p.Name)) { string script = p.Id.Script ?? (p.Id.Script = Script(cl) ?? ""); if (script.Length > 0) return script; }
             }
-            if (p == g.Main) return g.Procs.Count > 1 ? "Main process" : p.Name;
+            if (p == g.Main) return g.Procs.Count > 1 ? L.T("Main process") : p.Name;
             if (p.Id.Description.Length > 0 && !Eq(p.Id.Description, g.Name)) return p.Id.Description;
             return p.Name;
         }

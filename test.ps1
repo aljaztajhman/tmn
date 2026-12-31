@@ -3,7 +3,7 @@ param([switch]$List, [string[]]$Parts = @('rules', 'kill', 'windows', 'hang', 'l
 $ErrorActionPreference = 'Stop'
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"; if (-not (Test-Path $fw)) { $fw = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319" }
 $out = "$PSScriptRoot\build\tests"; New-Item -ItemType Directory -Force $out | Out-Null
-$engine = 'Native','Model','Sampler','Identities','Grouper','HeldOrder','Shell','Killer','Slower','Relief','Optimize','Setups','Lookups','Startup','Autostart','StartupNews','Load','Slowdowns','Alarm','Disk','Com','Facts','Fmt','SignIn','Elevated','Updates' | ForEach-Object { "$PSScriptRoot\src\$_.cs" }
+$engine = 'Native','Model','Sampler','Identities','Grouper','HeldOrder','Shell','Killer','Slower','Relief','Optimize','Setups','Lookups','Startup','Autostart','StartupNews','Load','Slowdowns','Past','MemoryParts','L','Alarm','Disk','Com','Facts','Fmt','SignIn','Elevated','Updates' | ForEach-Object { "$PSScriptRoot\src\$_.cs" }
 & "$fw\csc.exe" /nologo /target:winexe /out:"$out\TmnTestDummy.exe" "$PSScriptRoot\tests\Dummy.cs"; if ($LASTEXITCODE) { exit 1 }
 foreach ($bits in 'x64','x86') {
   & "$fw\csc.exe" /nologo /unsafe /optimize+ /platform:$bits /main:Tmn.Tests /out:"$out\Tests-$bits.exe" "/lib:$fw\WPF" /r:PresentationCore.dll /r:PresentationFramework.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:System.Xml.dll $engine "$PSScriptRoot\tests\Tests.cs"

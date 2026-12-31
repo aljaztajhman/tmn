@@ -11,7 +11,7 @@ namespace Tmn
         public readonly List<KeyValuePair<string, string>> For = new List<KeyValuePair<string, string>>();   // key, name
         public bool Auto;
         public bool Same(ICollection<string> keys) { return keys.Count == For.Count && For.TrueForAll(f => keys.Contains(f.Key)); }
-        public string When { get { var n = For.Select(f => f.Value).ToList(); return n.Count <= 1 ? string.Concat(n) : string.Join(", ", n.Take(n.Count - 1)) + " or " + n[n.Count - 1]; } }
+        public string When { get { var n = For.Select(f => f.Value).ToList(); return n.Count <= 1 ? string.Concat(n) : L.F("{0} or {1}", string.Join(", ", n.Take(n.Count - 1)), n[n.Count - 1]); } }
     }
 
     /// <summary>What something used just before it was closed.</summary>

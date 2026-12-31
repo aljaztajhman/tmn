@@ -33,7 +33,7 @@ try {
   Keys '{DOWN}'; Check 'Down goes to the program' ((Focus).Name -eq $name)
   Check 'and a screen reader gets its numbers' ((Focus).HelpText -match 'memory')
   $rows = { $app.Win.FindAll('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ControlTypeProperty), ([Windows.Automation.ControlType]::ListItem))).Count }
-  $before = & $rows; Keys '{ENTER}'; Check 'Enter shows its processes' ((& $rows) -eq $before + 5)
+  $before = & $rows; Keys '{ENTER}'; Check 'Enter shows its processes' ((& $rows) -eq $before + 6)   # one of them holds the details
   Keys '{LEFT}'; Check 'Left hides them' ((& $rows) -eq $before)
   $all = { param($n) $c = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ProcessIdProperty), $app.Id
     foreach ($w in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $c)) { $w.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $n)) } }

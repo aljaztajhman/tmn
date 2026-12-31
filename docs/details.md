@@ -10,9 +10,9 @@ For well-known programs the page says what they do at startup and what you miss 
 
 When a program adds itself, TMN tells you and marks it as new for a week. It compares the list a minute after it opens and every six hours while it runs, and whenever you open the page. The first time it only learns what is there. That list stays on the PC, in `%APPDATA%\TMN\startup.txt`.
 
-To see what each program costs at startup, press "Measure next sign-in". At that sign-in a small copy of TMN adds up, for five minutes, the processor time and the reading and writing of every startup program in its first minute. It also names programs that are on no list but were started by a part of Windows. A program that has already closed before TMN starts can't be measured. "Slows startup" means at least 2 seconds of processor time or 200 MB read or written; that line is TMN's own, and the numbers are always beside it. Windows keeps its own measurements for admins only, so TMN doesn't use them.
+To see what each program costs at startup, press "Measure next sign-in". At that sign-in a small copy of TMN adds up, for five minutes, the processor time and the reading and writing of every startup program in its first minute. It also names programs that are on no list but were started by a part of Windows. A program that has already closed before TMN starts can't be measured. "Slows your sign-in" means at least 2 seconds of processor time or 200 MB read or written; that line is TMN's own, and the numbers are always beside it. Windows keeps its own measurements for admins only, so TMN doesn't use them.
 
-It also finds out how long the PC stayed busy after you signed in: until neither the processor (30%) nor the disk (50%) was busy for ten seconds in a row. Then it recommends what to switch off: only well-known programs that slow startup and that you can open yourself when you need them. For anything else that slows startup it says that you have to judge. After you switched something, measure once more, and the page says how much sooner the PC was ready. It compares only two sign-ins of the same kind, so never one right after a restart with one that wasn't, and calls a difference under five seconds "about as fast".
+It also finds out how long the PC stayed busy after you signed in: until neither the processor (30%) nor the disk (50%) was busy for ten seconds in a row. Then it recommends what to switch off: only well-known programs that slow the sign-in and that you can open yourself when you need them. For anything else that slows it it says that you have to judge. After you switched something, measure once more, and the page says how much sooner the PC was ready. It compares only two sign-ins of the same kind, so never one right after a restart with one that wasn't, and calls a difference under five seconds "about as fast".
 
 ## Optimize for what you need now
 
@@ -29,7 +29,17 @@ On the Optimize page, choose one or more open programs. TMN lists the others tha
 
 After you end or slow something down, TMN compares the PC before and about ten seconds after, and says what changed: "After ending X, the processor went from 98% to 30%." It says so too when nothing much changed.
 
-While the PC is busy, each of the three heaviest programs also gets a line on what it is and what ending it would close.
+"Open again" stays at the top for about a minute after that. Until TMN is closed, the last five programs you ended are also under "Ended recently", and `Ctrl+Z` opens the last one again.
+
+## Who is named at the top
+
+TMN names one program only when that is fair: it takes at least 40% of a very busy processor (and a quarter of all of it), a quarter of a nearly full memory, or half of what a very busy disk does. A program that stopped responding is named too. Otherwise TMN says what is short, and that no single program is behind it. A busy graphics card is how games are meant to run, so nobody is blamed for that.
+
+While something is short, the large figure and the rows show that reading, for example memory. The order stays as you sorted it. Press another reading and yours stands.
+
+## Unsaved work
+
+End asks a program with a window to close, exactly as its own X does. If the program is known to have unsaved work, or is still open after a moment, TMN doesn't end it. It says what isn't saved when the window's title tells, brings the window to the front if you want, and offers "End without saving" as a separate button. TMN recognises unsaved work by the marks programs put in their window title, such as a star. A program that shows none can't be recognised, but it still gets the chance to ask. One without a window, or one that no longer responds, can't ask: then only "End without saving" ends a program with such a mark.
 
 ## Light on the PC
 
@@ -48,6 +58,20 @@ The Performance page shows what slowed the PC down earlier, and below that the l
 It can only see this while it is running. While its window is minimized, the PC is locked, or the window is closed with "Keep watching after I close it" on in the settings, it looks every five seconds (every ten on battery) instead of every second. That took about 0.02% of the processor on the test PC. The list goes back 7 days and stays in one file on the PC, `%APPDATA%\TMN\slowdowns.txt`.
 
 While its window is minimized or closed to the background, TMN also tells you when one program keeps the processor or the disk busy, or fills the memory, for three minutes or longer. Click the message to get to that program, with End and "Slow down" beside it. It stays quiet during games, films, presentations and Windows' quiet times, when nobody is at the PC, and about the program you are using. It mentions the same program at most once in four hours, and says at most one thing in half an hour. You can switch it off in the settings.
+
+## Look back
+
+Below the slowdowns, the Performance page has a chart of each of the last 7 days. Click a moment, or move along it with the arrow keys, to see which programs used the PC in that minute. End is beside those that still run. Clicking the time of a slowdown leads to the same place.
+
+TMN keeps one average for each minute, with the programs that used the most. A minute in which TMN wasn't running is a gap. The files are `%APPDATA%\TMN\past-<day>.dat`, one a day, and are deleted after 7 days. A day with 80 busy programs in every minute came to 472 KB; an ordinary one is smaller. "Forget all of it" deletes them at once.
+
+## Where the memory is
+
+The programs in a list never add up to the memory in use. TMN shows the rest too: what Windows compressed, what Windows itself and its drivers hold, what several programs share, the files Windows keeps in case they are needed again, and what is empty. "Shared" is what remains when everything that can be measured is subtracted, so the parts always add up to all of it.
+
+## Network use per program
+
+The Network column shows what each program receives and sends together. Windows counts it for its own energy report, and TMN reads that count, without admin rights or a driver. The column stays empty for programs TMN may not read, such as services and programs with admin rights, and is left out where Windows doesn't offer the count. Traffic inside the PC isn't counted.
 
 ## Slowing a program down
 

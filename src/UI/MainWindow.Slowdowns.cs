@@ -20,6 +20,10 @@ namespace Tmn
         /// <summary>Slowing down frees the processor and the disk, but no memory, so it is only offered where it helps.</summary>
         private bool _offer; public bool Offer { get { return _offer; } set { Set(ref _offer, value, "Offer"); } }
         public void Look(ProgramRow r, Strain k) { Row = r; Offer = r != null && r.CanSlow && (r.Slowed || k == Strain.Cpu || k == Strain.Disk); }
+        // What it used at a moment in the past.
+        private string _cpu, _mem, _gpu, _io, _net;
+        public string Cpu { get { return _cpu; } set { Set(ref _cpu, value, "Cpu"); } } public string Mem { get { return _mem; } set { Set(ref _mem, value, "Mem"); } } public string Gpu { get { return _gpu; } set { Set(ref _gpu, value, "Gpu"); } }
+        public string Io { get { return _io; } set { Set(ref _io, value, "Io"); } } public string Net { get { return _net; } set { Set(ref _net, value, "Net"); } }
         public bool Runs { get { return _row != null; } }
         public bool Gone { get { return _row == null; } }
     }
@@ -37,6 +41,9 @@ namespace Tmn
         public string Detail { get { return _detail; } set { Set(ref _detail, value, "Detail"); } }
         public string Rest { get { return _rest; } set { if (Set(ref _rest, value, "Rest")) Raise("HasRest"); } }
         public bool HasRest { get { return _rest.Length > 0; } }
+        private bool _worst; public bool Worst { get { return _worst; } set { Set(ref _worst, value, "Worst"); } }
+        /// <summary>How long it lasted, beside the longest one.</summary>
+        private double _long; public double Long { get { return _long; } set { Set(ref _long, value, "Long"); } }
         public SlowRow() { Who = new ObservableCollection<WhoRow>(); }
 
         public bool Is(Slowdown d) { return Data.Kind == d.Kind && Data.From == d.From && (d.Kind != Strain.Stuck || Data.Who[0].Key == d.Who[0].Key); }
@@ -44,19 +51,17 @@ namespace Tmn
         public void Update(Slowdown d)
         {
             Data = d;
-            string length = " for " + Fmt.Span(d.Length);
-            if (d.Going) length += " now";
+            bool on = d.Going; string length = on ? Fmt.Span(d.Length) : Fmt.About(d.Length);
             Time = d.From.ToLocalTime().ToString("t");
             switch (d.Kind)
             {
-                case Strain.Cpu: Title = "The processor" + (d.Going ? " has been" : " was") + " very busy" + length; Detail = Fmt.Pct(d.Total) + " in use on average"; break;
-                case Strain.Memory: Title = "Memory" + (d.Going ? " has been" : " was") + " almost full" + length; Detail = Fmt.Bytes(d.Total) + " in use on average"; break;
-                case Strain.Disk: Title = "The disk" + (d.Going ? " has been" : " was") + " very busy" + length; Detail = Fmt.Rate(d.Total) + " on average"; break;
-                case Strain.Gpu: Title = "The graphics card" + (d.Going ? " has been" : " was") + " very busy" + length; Detail = Fmt.Pct(d.Total) + " in use on average. Normal in games and video"; break;
-                default: Title = d.Who[0].Name + (d.Going ? " has not been responding" : " was not responding") + length; Detail = ""; break;
+                case Strain.Cpu: Title = L.F(on ? "The processor has been very busy for {0} now" : "The processor was very busy for {0}", length); Detail = L.F("{0} in use on average", Fmt.Pct(d.Total)); break;
+                case Strain.Memory: Title = L.F(on ? "Memory has been almost full for {0} now" : "Memory was almost full for {0}", length); Detail = L.F("{0} in use on average", Fmt.Bytes(d.Total)); break;
+                case Strain.Disk: Title = L.F(on ? "The disk has been very busy for {0} now" : "The disk was very busy for {0}", length); Detail = L.F("{0} on average", Fmt.Rate(d.Total)); break;
+                case Strain.Gpu: Title = L.F(on ? "The graphics card has been very busy for {0} now" : "The graphics card was very busy for {0}", length); Detail = L.F("{0} in use on average. Normal in games and video", Fmt.Pct(d.Total)); break;
+                default: Title = L.F(on ? "{0} has not been responding for {1} now" : "{0} was not responding for {1}", d.Who[0].Name, length); Detail = ""; break;
             }
-            Rest = !d.Unclear ? "" : d.Who.Count == 0 ? "No single program stood out. It was shared by many, or by ones that closed too quickly to be seen."
-                : "The rest was shared by many programs, or by ones that closed too quickly to be seen.";
+            Rest = d.Unclear && d.Who.Count == 0 ? L.T("No single program stood out. It was shared by many, or by ones that closed too quickly to be seen.") : "";
             if (!Who.Select(w => w.Key).SequenceEqual(d.Who.Select(c => c.Key)))
             {
                 Who.Clear();
@@ -71,8 +76,8 @@ namespace Tmn
 
         private static string ShareOf(Strain k, double v)
         {
-            return k == Strain.Cpu ? Fmt.Pct(v) + " of the processor" : k == Strain.Memory ? Fmt.Bytes(v) + " of memory" : k == Strain.Disk ? Fmt.Rate(v) + " read and written"
-                : k == Strain.Gpu ? Fmt.Pct(v) + " of the graphics card" : "Its window didn\u2019t react";
+            return k == Strain.Cpu ? L.F("{0} of the processor", Fmt.Pct(v)) : k == Strain.Memory ? L.F("{0} of memory", Fmt.Bytes(v)) : k == Strain.Disk ? L.F("{0} read and written", Fmt.Rate(v))
+                : k == Strain.Gpu ? L.F("{0} of the graphics card", Fmt.Pct(v)) : L.T("Its window didn\u2019t react");
         }
     }
 
@@ -88,6 +93,7 @@ namespace Tmn
         {
             _watchingSince = DateTime.Now;
             _slow = new SlowdownLog(System.IO.Path.Combine(Settings.Folder, "slowdowns.txt")) { Aside = true };
+            StartPast();
             SlowList.ItemsSource = _slowRows; HeldList.ItemsSource = _heldRows; OftenList.ItemsSource = _often;
             _slower = new Slower(System.IO.Path.Combine(Settings.Folder, "slowed.txt"));
         }
@@ -98,6 +104,7 @@ namespace Tmn
             long now; Native.QueryUnbiasedInterruptTime(out now);
             double awake = _awake == 0 ? 0 : (now - _awake) / 1e7; _awake = now;
             _slow.Add(snap.Stats, snap.Programs, snap.When.ToUniversalTime(), awake);
+            if (!_gone) _past.Add(snap.Stats, snap.Programs, snap.When.ToUniversalTime());
             if (_asleep && !_gone && Settings.Alarm) Warn(snap);
         }
 
@@ -161,22 +168,26 @@ namespace Tmn
             if (!now && ((DateTime.Now - _slowShown).TotalSeconds < 5 || SlowList.IsMouseOver || SlowList.IsKeyboardFocusWithin || OftenList.IsMouseOver || OftenList.IsKeyboardFocusWithin
                 || _often.Concat(_slowRows.SelectMany(r => r.Who)).Any(w => w.Row != null && w.Row.State != EndState.None && w.Row.State != EndState.Ended && w.Row.State != EndState.Closed))) return;
             _slowShown = DateTime.Now;
-            var all = _slow.All(); int count = all.Count; ShowOften(SlowdownLog.Offenders(all)); if (!_slowAll && count > Few) all = all.GetRange(0, Few);
+            var all = _slow.All(); int count = all.Count; ShowOften(SlowdownLog.Offenders(all)); double most = count == 0 ? 1 : Math.Max(1, all.Max(d => d.Length.TotalSeconds));
+            SlowTitle.Text = count == 0 ? L.T("Nothing slowed this PC down") : L.F("{0} in 7 days", L.N(count, "slowdown", "slowdowns"));
+            // The one that lasted longest must not sink below many short ones.
+            var worst = count < 2 ? null : all.OrderByDescending(d => d.Length).First();
+            if (!_slowAll && count > Few) { all = all.GetRange(0, Few); if (!all.Contains(worst)) all.Add(worst); }
             for (int i = _slowRows.Count - 1; i >= 0; i--) if (!all.Exists(_slowRows[i].Is)) _slowRows.RemoveAt(i);
             string day = "";
             for (int i = 0; i < all.Count; i++)
             {
                 int at = -1; for (int j = i; j < _slowRows.Count; j++) if (_slowRows[j].Is(all[i])) { at = j; break; }
                 if (at < 0) _slowRows.Insert(i, new SlowRow()); else if (at != i) _slowRows.Move(at, i);
-                var r = _slowRows[i]; r.Update(all[i]);
+                var r = _slowRows[i]; r.Update(all[i]); r.Worst = all[i] == worst; r.Long = all[i].Length.TotalSeconds / most;
                 string d = DayOf(all[i].From.ToLocalTime()); r.Day = d == day ? "" : d; day = d;
                 foreach (var w in r.Who) { ProgramRow p; w.Look(_rows.TryGetValue(w.Key, out p) ? p : null, r.Data.Kind); }
             }
             SlowNone.Visibility = all.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             SlowClear.Visibility = all.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            SlowNone.Text = "Nothing has slowed this PC down since TMN began watching" + (_watchingSince.Date == DateTime.Today ? "" : " on " + Fmt.Day(_watchingSince)) + " at " + _watchingSince.ToString("t") + ".";
-            SlowMore.Visibility = count > Few ? Visibility.Visible : Visibility.Collapsed; SlowMore.Content = _slowAll ? "Show only the last " + Few : "Show all " + count;
-            SlowText.Text = "The last 7 days, and which programs were behind it. " + (Settings.Tray ? "TMN keeps watching after you close its window. " : "TMN only sees what happens while it is open or minimized. ") + "The list stays on this PC.";
+            SlowNone.Text = _watchingSince.Date == DateTime.Today ? L.F("Nothing has slowed this PC down since TMN began watching at {0}.", _watchingSince.ToString("t")) : L.F("Nothing has slowed this PC down since TMN began watching on {0} at {1}.", Fmt.Day(_watchingSince), _watchingSince.ToString("t"));
+            SlowMore.Visibility = count > Few ? Visibility.Visible : Visibility.Collapsed; SlowMore.Content = _slowAll ? L.F("Show only the last {0}", Few) : L.F("Show all {0}", count);
+            SlowText.Text = (count == 0 ? "" : L.T("With the programs that were behind them.") + " ") + L.T(Settings.Tray ? "TMN keeps watching after you close its window." : "TMN only sees what happens while it is open or minimized.") + " " + L.T("The list stays on this PC.");
         }
 
         private readonly ObservableCollection<WhoRow> _often = new ObservableCollection<WhoRow>();
@@ -189,7 +200,7 @@ namespace Tmn
             }
             for (int i = 0; i < all.Count; i++)
             {
-                var w = _often[i]; w.Share = "Behind " + all[i].Times + " of " + all[i].Of + (_slowRows.Any(r => r.Data.Kind == Strain.Gpu) ? " slowdowns, not counting graphics" : " slowdowns"); w.Slowable = all[i].Slowable;
+                var w = _often[i]; w.Share = L.F(_slowRows.Any(r => r.Data.Kind == Strain.Gpu) ? "Behind {0} of {1} slowdowns, not counting graphics" : "Behind {0} of {1} slowdowns", all[i].Times, all[i].Of); w.Slowable = all[i].Slowable;
                 ProgramRow p; w.Look(_rows.TryGetValue(w.Key, out p) ? p : null, w.Slowable ? Strain.Cpu : Strain.Memory);
             }
             OftenPart.Visibility = all.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -197,23 +208,23 @@ namespace Tmn
 
         private static string DayOf(DateTime t)
         {
-            return t.Date == DateTime.Today ? "Today" : t.Date == DateTime.Today.AddDays(-1) ? "Yesterday" : Fmt.Day(t, true);
+            return t.Date == DateTime.Today ? L.T("Today") : t.Date == DateTime.Today.AddDays(-1) ? L.T("Yesterday") : Fmt.Day(t, true);
         }
 
         /// <summary>One line beside the verdict about now: it was slow a moment ago, and this is where to see why.</summary>
+        private bool _hasEarlier;
         private void ShowEarlier()
         {
             if (_slow == null) return;
             var past = _slow.All().FindAll(d => !d.Going && d.To > DateTime.UtcNow.AddDays(-1));
-            EarlierButton.Visibility = past.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (past.Count == 0) return;
-            var last = past[0].From.ToLocalTime();
-            EarlierText.Text = Fmt.Count(past.Count, "slowdown", "slowdowns") + " in the last 24 hours, the last at " + last.ToString("t") + (last.Date == DateTime.Today ? "" : " yesterday") + ". See what caused " + (past.Count == 1 ? "it." : "them.");
+            bool any = past.Count > 0; EarlierButton.Visibility = any && ActualWidth >= 900 ? Visibility.Visible : Visibility.Collapsed; _hasEarlier = any;
+            if (any) EarlierText.Text = L.F("{0} in 24 hours", L.N(past.Count, "slowdown", "slowdowns"));
         }
         private void Earlier_Click(object s, RoutedEventArgs e) {
             TabPerformance.IsChecked = true; PagePerformance.ScrollToTop();
         }
 
+        private void SlowOther_Click(object s, RoutedEventArgs e) { PastTitle.BringIntoView(new Rect(0, 0, 10, 460)); }
         private void SlowMore_Click(object s, RoutedEventArgs e) { _slowAll = !_slowAll; UpdateSlowdowns(true); }
         private void SlowClear_Click(object s, RoutedEventArgs e) { _slow.Clear(); UpdateSlowdowns(true); ShowEarlier(); }
         private void Who_Click(object s, RoutedEventArgs e) { var w = ((FrameworkElement)s).DataContext as WhoRow; if (w != null && w.Row != null && w.Row.State == EndState.None) Reveal(w.Row); }

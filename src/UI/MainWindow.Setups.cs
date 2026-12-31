@@ -16,10 +16,10 @@ namespace Tmn
         public Setup It;
         public string Name { get { return It.Name; } }
         public bool On { get { return It.Auto; } }
-        public string Fate { get { return On ? "Starts by itself" : "Only when you choose it"; } }
-        public string When { get { return (On ? "When " : "Switch it on to start it when ") + It.When + (On ? " opens. When " + (It.For.Count == 1 ? "it closes" : "all of them have closed") + ", everything comes back." : " opens."); } }
-        public string Choose { get { return "Choose: " + It.Name; } }
-        public string Remove { get { return "Remove: " + It.Name; } }
+        public string Fate { get { return On ? L.T("Starts by itself") : L.T("Only when you choose it"); } }
+        public string When { get { return !On ? L.F("Switch it on to start it when {0} opens.", It.When) : L.F(It.For.Count == 1 ? "When {0} opens. When it closes, everything comes back." : "When {0} opens. When all of them have closed, everything comes back.", It.When); } }
+        public string Choose { get { return L.F("Choose: {0}", It.Name); } }
+        public string Remove { get { return L.F("Remove: {0}", It.Name); } }
         public void Look() { Raise("On"); Raise("Fate"); Raise("When"); }
     }
 
@@ -42,8 +42,8 @@ namespace Tmn
             SetupPart.Visibility = _setups.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             bool tray = Settings.Tray, ask = _autos && !(tray && Settings.Boot);
             SetupKeep.Visibility = ask ? Visibility.Visible : Visibility.Collapsed;
-            SetupKeepText.Text = tray ? "This works while TMN runs. After a restart of the PC, TMN has to be opened first." : "This works while TMN is open or minimized, not after you close it.";
-            SetupKeepButton.Content = tray ? "Start TMN with Windows" : "Keep TMN running after I close it";
+            SetupKeepText.Text = tray ? L.T("This works while TMN runs. After a restart of the PC, TMN has to be opened first.") : L.T("This works while TMN is open or minimized, not after you close it.");
+            SetupKeepButton.Content = tray ? L.T("Start TMN with Windows") : L.T("Keep TMN running after I close it");
         }
         private void SetupKeep_Click(object s, RoutedEventArgs e)
         {
@@ -58,13 +58,13 @@ namespace Tmn
         private void SetupChoose_Click(object s, RoutedEventArgs e)
         {
             var it = ((SetupRow)((FrameworkElement)s).DataContext).It; var open = _rows.Values.Where(r => MayNeed(r) && it.For.Exists(f => f.Key == r.Key)).ToList();
-            if (open.Count == 0) { ShowToast("Open " + it.When + " first. Then TMN can see what isn\u2019t needed.", null, null); return; }
+            if (open.Count == 0) { ShowToast(L.F("Open {0} first. Then TMN can see what isn\u2019t needed.", it.When), null, null); return; }
             _choices.Clear(); LoadOptimize(open);
         }
         private void SetupRemove_Click(object s, RoutedEventArgs e)
         {
             var it = ((SetupRow)((FrameworkElement)s).DataContext).It; _mode.Setups.Remove(it); _mode.Save(); LoadSetups(); ShowOptimize();
-            ShowToast("Removed the setup " + it.Name + ".", "Undo", () => { _mode.Setups.RemoveAll(x => x.Name == it.Name); _mode.Setups.Add(it); _mode.Save(); LoadSetups(); ShowOptimize(); });
+            ShowToast(L.F("Removed the setup {0}.", it.Name), L.T("Undo"), () => { _mode.Setups.RemoveAll(x => x.Name == it.Name); _mode.Setups.Add(it); _mode.Save(); LoadSetups(); ShowOptimize(); });
         }
 
         // ------------------------------------------------------------------ saving one
@@ -85,7 +85,7 @@ namespace Tmn
             it.For.AddRange(on.Select(c => new KeyValuePair<string, string>(c.Key, c.Name))); if (old != null) _mode.Setups.Remove(old); _mode.Setups.Add(it); _mode.Save();
             NameSetup.Visibility = Visibility.Collapsed; LoadSetups(); ShowOptimize();
             Action undo = null; if (old != null) undo = () => { _mode.Setups.Remove(it); _mode.Setups.Add(old); _mode.Save(); LoadSetups(); ShowOptimize(); };
-            ShowToast((old != null ? "Replaced the setup " : "Saved ") + name + "." + (it.Auto ? "" : " Switch it on at the top to start it by itself."), old != null ? "Undo" : null, undo);
+            ShowToast(L.F(old != null ? "Replaced the setup {0}." : "Saved {0}.", name) + (it.Auto ? "" : " " + L.T("Switch it on at the top to start it by itself.")), old != null ? L.T("Undo") : null, undo);
         }
         /// <summary>Offered only when it would add something.</summary>
         private void ShowSaving()
@@ -113,7 +113,7 @@ namespace Tmn
             {
                 var go = Alone(await Judged(snap, it.For.Select(f => f.Key).ToList())); if (_closed || _notice != n) return;
                 if (go.Count == 0) return;
-                n.Tell(opened + " opened", "TMN closes " + Few3(go.Select(c => c.Name).ToList()) + ", which " + (go.Count == 1 ? "uses " : "use ") + Fmt.Bytes(go.Sum(c => (double)c.Memory)) + " of memory. Everything comes back afterwards.");
+                n.Tell(L.F("{0} opened", opened), L.F(go.Count == 1 ? "TMN closes {0}, which uses {1} of memory. Everything comes back afterwards." : "TMN closes {0}, which use {1} of memory. Everything comes back afterwards.", Few3(go.Select(c => c.Name).ToList()), Fmt.Bytes(go.Sum(c => (double)c.Memory))));
                 bool yes = await n.Wait(); _notice = null; if (!yes || _closed || _optimizing || !it.Auto || !_mode.Setups.Contains(it)) return;
                 if (_mode.On) { if (!(_mode.Over && _mode.Stopped.Count == 0)) return; _mode.End(); }
                 var look = _modeSnap ?? snap; go = Alone(await Judged(look, it.For.Select(f => f.Key).ToList()));
@@ -123,7 +123,7 @@ namespace Tmn
             catch (Exception ex) { Log.Write(ex); }
             finally { if (_notice == n) { _notice = null; n.Close(); } }
         }
-        private static string Few3(List<string> n) { return n.Count <= 3 ? Fmt.Join(n) : n[0] + ", " + n[1] + " and " + (n.Count - 2) + " others"; }
+        private static string Few3(List<string> n) { return n.Count <= 3 ? Fmt.Join(n) : L.F("{0}, {1} and {2} others", n[0], n[1], n.Count - 2); }
 
         /// <summary>What may go without anyone there to say so: what TMN suggests and nobody switched off. Services only when Windows needn't ask for admin rights.</summary>
         private List<Candidate> Alone(List<Candidate> plan)
@@ -156,12 +156,13 @@ namespace Tmn
         private void Learn(string key, bool? futile) { if (futile == null) _mode.Futile.Remove(key); else _mode.Futile[key] = futile.Value; }
 
         /// <summary>Only what is measured: what the closed programs used themselves, less what came back.</summary>
+        private bool Gained { get { var g = _mode.Gained; return GainText.Length > 0 && (g.Memory >= Optimizer.Heavy / 2 || g.Cpu >= 1); } }
         private string GainText
         {
             get
             {
                 var g = _mode.Gained; if (_mode.Closed.Count + _mode.Stopped.Count == 0 || _mode.Used.Count == 0 || _mode.Restarted) return "";
-                return g.Memory < Optimizer.Heavy / 2 && g.Cpu < 1 ? "That gained almost nothing" : "Freed " + Fmt.Bytes(g.Memory) + " of memory" + (g.Cpu >= 1 ? " and " + Fmt.Pct(g.Cpu) + " of the processor" : "");
+                return g.Memory < Optimizer.Heavy / 2 && g.Cpu < 1 ? L.T("That gained almost nothing") : g.Cpu >= 1 ? L.F("Freed {0} of memory and {1} of the processor", Fmt.Bytes(g.Memory), Fmt.Pct(g.Cpu)) : L.F("Freed {0} of memory", Fmt.Bytes(g.Memory));
             }
         }
     }
@@ -174,7 +175,7 @@ namespace Tmn
         private readonly DispatcherTimer _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         private readonly TaskCompletionSource<bool> _done = new TaskCompletionSource<bool>();
         private readonly TextBlock _title = new TextBlock { FontSize = 16, TextWrapping = TextWrapping.Wrap }, _text = new TextBlock { TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.None, Margin = new Thickness(0, 6, 0, 14) };
-        private readonly Button _now = new Button { Margin = new Thickness(10, 0, 0, 0) }, _no = new Button { Content = "Not now" };
+        private readonly Button _now = new Button { Margin = new Thickness(10, 0, 0, 0) }, _no = new Button { Content = L.T("Not now") };
 
         public Notice(Setup it)
         {
@@ -191,7 +192,7 @@ namespace Tmn
             SizeChanged += (s, e) => Place();
         }
 
-        private void Count() { _now.Content = "Close them now (" + _left + ")"; System.Windows.Automation.AutomationProperties.SetName(_now, "Close them now"); }
+        private void Count() { _now.Content = L.F("Close them now ({0})", _left); System.Windows.Automation.AutomationProperties.SetName(_now, L.T("Close them now")); }
         private void Place() { var a = SystemParameters.WorkArea; Left = a.Right - ActualWidth - 16; Top = a.Bottom - ActualHeight - 16; }
 
         public void Tell(string title, string text)

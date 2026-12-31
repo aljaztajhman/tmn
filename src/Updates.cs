@@ -63,7 +63,7 @@ namespace Tmn
                     case "notes": r.Notes = v.Length > 140 ? v.Substring(0, 139) + "\u2026" : v; break;
                 }
             }
-            if (r.Version == null || r.Sha256 == null || r.Size <= 0 || r.Size > MaxExe) throw new InvalidDataException("The list of versions can\u2019t be read.");
+            if (r.Version == null || r.Sha256 == null || r.Size <= 0 || r.Size > MaxExe) throw new InvalidDataException(L.T("The list of versions can\u2019t be read."));
             return r;
         }
 
@@ -92,12 +92,12 @@ namespace Tmn
         internal static void Verify(Release r, string file)
         {
             var info = new FileInfo(file);
-            if (info.Length != r.Size) throw new InvalidDataException("The download is incomplete.");
+            if (info.Length != r.Size) throw new InvalidDataException(L.T("The download is incomplete."));
             using (var sha = SHA256.Create())
             using (var f = File.OpenRead(file))
-                if (BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant() != r.Sha256) throw new InvalidDataException("The download isn\u2019t the file that was published.");
+                if (BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant() != r.Sha256) throw new InvalidDataException(L.T("The download isn\u2019t the file that was published."));
             var v = FileVersionInfo.GetVersionInfo(file);
-            if (v.ProductName != "TMN" || new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart) != r.Version) throw new InvalidDataException("The download is a different program or version.");
+            if (v.ProductName != "TMN" || new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart) != r.Version) throw new InvalidDataException(L.T("The download is a different program or version."));
         }
 
         private static void Get(string url, Stream to, long max, int timeout, Action<long> progress)
@@ -109,13 +109,13 @@ namespace Tmn
             if (q.Proxy != null) q.Proxy.Credentials = CredentialCache.DefaultCredentials;
             using (var a = (HttpWebResponse)q.GetResponse())
             {
-                if (a.ResponseUri.Scheme != Uri.UriSchemeHttps && Source == Home) throw new InvalidDataException("The download page sent TMN to an address that isn\u2019t secure.");
+                if (a.ResponseUri.Scheme != Uri.UriSchemeHttps && Source == Home) throw new InvalidDataException(L.T("The download page sent TMN to an address that isn\u2019t secure."));
                 using (var s = a.GetResponseStream())
                 {
                     var b = new byte[32768]; long all = 0; int n;
                     while ((n = s.Read(b, 0, b.Length)) > 0)
                     {
-                        all += n; if (all > max) throw new InvalidDataException("The download is bigger than it should be.");
+                        all += n; if (all > max) throw new InvalidDataException(L.T("The download is bigger than it should be."));
                         to.Write(b, 0, n); if (progress != null) progress(all);
                     }
                 }

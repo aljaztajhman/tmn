@@ -53,9 +53,9 @@ namespace Tmn
         /// <summary>Services of Windows that use a lot and that nothing needs to be there all the time. They are stopped, not switched off.</summary>
         internal static readonly Dictionary<string, string> Spare = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "WSearch", "Lists your files so that searching is fast. Searching is slower until it runs again." },
-            { "SysMain", "Loads programs you often use before you open them. They may open a little slower until it runs again." },
-            { "DiagTrack", "Sends usage data to Microsoft." }
+            { "WSearch", L.T("Lists your files so that searching is fast. Searching is slower until it runs again.") },
+            { "SysMain", L.T("Loads programs you often use before you open them. They may open a little slower until it runs again.") },
+            { "DiagTrack", L.T("Sends usage data to Microsoft.") }
         };
 
         /// <param name="links">pairs of processes that talk to each other on this PC</param>
@@ -94,29 +94,29 @@ namespace Tmn
         private static void Judge(Candidate c, Program p, List<Program> needed, Dictionary<string, string> tied, Func<Program, bool> recording, Func<Proc, bool> mayClose)
         {
             string s; string file = p.Main.Name;
-            if (c.Procs.Exists(x => !mayClose(x))) { c.Blocked = true; c.Why = "Runs with admin rights, so TMN can\u2019t ask it to close. Reopen TMN with admin rights to include it."; return; }
+            if (c.Procs.Exists(x => !mayClose(x))) { c.Blocked = true; c.Why = L.T("Runs with admin rights, so TMN can\u2019t ask it to close. Reopen TMN with admin rights to include it."); return; }
             if (tied.TryGetValue(p.Key, out s)) { c.Why = s; return; }
-            if (p.UnsavedTitle != null) { c.Why = "Has unsaved changes."; return; }
-            if (recording(p)) { c.Why = "Uses your microphone or camera right now."; return; }
-            if (p.Procs.Exists(x => Installing.IsMatch(x.Name))) { c.Why = "May be installing something."; return; }
-            if (p.Separate > 1 || Grouper.RunsScripts(file) || p.Procs.Exists(x => Terminals.IsMatch(x.Name)) || c.Procs.Count > 0 && !p.Windows.Any() && IsCommandLine(p.Path)) { c.Why = "May be in the middle of a job, and closing it would cut that off."; return; }
-            if (p.IoRate > 5e6) { c.Why = "Is busy with files right now."; return; }
+            if (p.UnsavedTitle != null) { c.Why = L.T("Has unsaved changes."); return; }
+            if (recording(p)) { c.Why = L.T("Uses your microphone or camera right now."); return; }
+            if (p.Procs.Exists(x => Installing.IsMatch(x.Name))) { c.Why = L.T("May be installing something."); return; }
+            if (p.Separate > 1 || Grouper.RunsScripts(file) || p.Procs.Exists(x => Terminals.IsMatch(x.Name)) || c.Procs.Count > 0 && !p.Windows.Any() && IsCommandLine(p.Path)) { c.Why = L.T("May be in the middle of a job, and closing it would cut that off."); return; }
+            if (p.IoRate > 5e6) { c.Why = L.T("Is busy with files right now."); return; }
             var maker = p.Publisher.Length == 0 || p.Publisher.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) ? null : needed.Find(n => string.Equals(n.Publisher, p.Publisher, StringComparison.OrdinalIgnoreCase));
-            if (maker != null) { c.Why = "From the same maker as " + maker.Name + ", which may need it."; return; }
-            if (p.Procs.Exists(x => Launchers.IsMatch(x.Name))) { c.Why = "A game may need it to run or to save online."; return; }
-            if (Hardware.IsMatch(p.Publisher + " " + p.Name)) { c.Why = "Belongs to your hardware. Something like sound, lights or extra keys may stop without it."; return; }
-            if (Sync.IsMatch(file)) { c.Why = "Keeps your files in sync. Some of them may only be online."; return; }
-            if (Backups.IsMatch(p.Publisher + " " + p.Name)) { c.Why = "Keeps a backup of your files."; return; }
-            if (p.Procs.Exists(x => Vpn.IsMatch(x.Name)) || Vpn.IsMatch(p.Name)) { c.Why = "Your internet connection may go through it."; return; }
-            if (Remote.IsMatch(file)) { c.Why = "Someone may be connected to this PC through it."; return; }
-            if (Helping.IsMatch(file)) { c.Why = "Helps you while you use other programs."; return; }
-            if (c.Procs.Count == 0 && !c.Services.TrueForAll(x => Updating.IsMatch(x.Name + " " + x.Display))) { c.Why = "Runs as a service. TMN can\u2019t tell whether something needs it."; return; }
-            if (Firefoxes.IsMatch(file)) { c.Why = "TMN can\u2019t get its tabs back. It only opens them again if its own settings say so."; return; }
-            if (Chromium.IsMatch(file) && !TabsReturn && p.Windows.Any()) { c.Why = "TMN can\u2019t get its tabs back while TMN runs with admin rights."; return; }
+            if (maker != null) { c.Why = L.F("From the same maker as {0}, which may need it.", maker.Name); return; }
+            if (p.Procs.Exists(x => Launchers.IsMatch(x.Name))) { c.Why = L.T("A game may need it to run or to save online."); return; }
+            if (Hardware.IsMatch(p.Publisher + " " + p.Name)) { c.Why = L.T("Belongs to your hardware. Something like sound, lights or extra keys may stop without it."); return; }
+            if (Sync.IsMatch(file)) { c.Why = L.T("Keeps your files in sync. Some of them may only be online."); return; }
+            if (Backups.IsMatch(p.Publisher + " " + p.Name)) { c.Why = L.T("Keeps a backup of your files."); return; }
+            if (p.Procs.Exists(x => Vpn.IsMatch(x.Name)) || Vpn.IsMatch(p.Name)) { c.Why = L.T("Your internet connection may go through it."); return; }
+            if (Remote.IsMatch(file)) { c.Why = L.T("Someone may be connected to this PC through it."); return; }
+            if (Helping.IsMatch(file)) { c.Why = L.T("Helps you while you use other programs."); return; }
+            if (c.Procs.Count == 0 && !c.Services.TrueForAll(x => Updating.IsMatch(x.Name + " " + x.Display))) { c.Why = L.T("Runs as a service. TMN can\u2019t tell whether something needs it."); return; }
+            if (Firefoxes.IsMatch(file)) { c.Why = L.T("TMN can\u2019t get its tabs back. It only opens them again if its own settings say so."); return; }
+            if (Chromium.IsMatch(file) && !TabsReturn && p.Windows.Any()) { c.Why = L.T("TMN can\u2019t get its tabs back while TMN runs with admin rights."); return; }
             c.Suggested = true;
             int open = p.Windows.Count();
-            c.Why = c.Procs.Count == 0 ? "Looks for updates. That can wait." : Chromium.IsMatch(file) && open > 0 ? "TMN asks it to open your tabs again afterwards. Private windows and what you typed on a page are lost."
-                : open > 0 ? "It can ask you to save first." : "Runs in the background, without a window.";
+            c.Why = c.Procs.Count == 0 ? L.T("Looks for updates. That can wait.") : Chromium.IsMatch(file) && open > 0 ? L.T("TMN asks it to open your tabs again afterwards. Private windows and what you typed on a page are lost.")
+                : open > 0 ? L.T("It can ask you to save first.") : L.T("Runs in the background, without a window.");
         }
 
         /// <summary>Made for a command line. Without a window of its own, that is something someone or something started to get a job done.</summary>
@@ -138,7 +138,7 @@ namespace Tmn
         /// <summary>What turned out to gain nothing isn't suggested again.</summary>
         public static List<Candidate> Learned(List<Candidate> plan, Dictionary<string, bool> futile)
         {
-            bool back; foreach (var c in plan) if (c.Suggested && futile.TryGetValue(c.Key, out back)) { c.Suggested = false; c.Why = back ? CameBack : TooSmall; }
+            bool back; foreach (var c in plan) if (c.Suggested && futile.TryGetValue(c.Key, out back)) { c.Suggested = false; c.Why = back ? L.T(CameBack) : L.T(TooSmall); }
             return plan.OrderByDescending(c => c.Suggested).ThenByDescending(c => c.Memory).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
@@ -163,15 +163,15 @@ namespace Tmn
                     Proc q = p, up; Program of;
                     for (int i = 0; i < 16 && snap.ByPid.TryGetValue(q.ParentPid, out up) && up != q && up.CreateTime <= q.CreateTime && home.TryGetValue(up.Pid, out of) && !of.IsShell && of.Section != Section.Windows; i++)
                     {
-                        if (needed.Contains(g)) tie(of, "Started " + g.Name + ".");
-                        else if (needed.Contains(of)) tie(g, "Was started by " + of.Name + ".");
+                        if (needed.Contains(g)) tie(of, L.F("Started {0}.", g.Name));
+                        else if (needed.Contains(of)) tie(g, L.F("Was started by {0}.", of.Name));
                         q = up;
                     }
                 }
             foreach (var l in links)
             {
                 Program a, b; if (!home.TryGetValue(l.Key, out a) || !home.TryGetValue(l.Value, out b) || a == b) continue;
-                if (needed.Contains(a)) tie(b, "Is connected to " + a.Name + " right now."); else if (needed.Contains(b)) tie(a, "Is connected to " + b.Name + " right now.");
+                if (needed.Contains(a)) tie(b, L.F("Is connected to {0} right now.", a.Name)); else if (needed.Contains(b)) tie(a, L.F("Is connected to {0} right now.", b.Name));
             }
             return res;
         }

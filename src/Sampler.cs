@@ -11,7 +11,7 @@ namespace Tmn
     /// <summary>Reads the whole process table in one system call and turns it into programs.</summary>
     public sealed unsafe class Sampler : IDisposable
     {
-        private struct Prev { public long Create, Cpu, Io; public double SmoothCpu; }
+        private struct Prev { public long Create, Cpu, Io, Net; public double SmoothCpu, SmoothNet; public bool NetAsked; }
 
         private IntPtr _buf;
         private int _bufSize = 1 << 20;
@@ -62,7 +62,7 @@ namespace Tmn
                 _bufSize = Math.Max(needed, _bufSize) + (256 << 10);
                 _buf = Marshal.AllocHGlobal(_bufSize);
             }
-            if (st != 0) throw new InvalidOperationException("Windows refused to list processes (0x" + st.ToString("X8") + ").");
+            if (st != 0) throw new InvalidOperationException(L.F("Windows refused to list processes (0x{0}).", st.ToString("X8")));
 
             long now = Stopwatch.GetTimestamp();
             double secs = _prevStamp == 0 ? 0 : (now - _prevStamp) / (double)Stopwatch.Frequency;
@@ -92,15 +92,22 @@ namespace Tmn
                     };
                     pr.Frozen = AllSuspended(spi);
                     Prev old;
-                    var cur = new Prev { Create = pr.CreateTime, Cpu = pr.CpuTicks, Io = pr.IoBytes };
-                    if (secs > 0 && _prev.TryGetValue(pid, out old) && old.Create == pr.CreateTime)
+                    var cur = new Prev { Create = pr.CreateTime, Cpu = pr.CpuTicks, Io = pr.IoBytes, Net = -1 };
+                    bool known = _prev.TryGetValue(pid, out old) && old.Create == pr.CreateTime;
+                    // A process Windows wouldn't open once isn't asked again.
+                    if (_counters != null && !(known && old.NetAsked && old.Net < 0)) { cur.Net = NetBytes(pid); if (cur.Net > 0) _hasNet = true; }
+                    cur.NetAsked = true;
+                    if (secs > 0 && known)
                     {
                         double cpu = Math.Max(0, (pr.CpuTicks - old.Cpu) / (secs * 1e7 * _cpus) * 100);
                         // A light average: numbers you can read, still quick to react.
                         pr.Cpu = Math.Min(100, cpu * 0.65 + old.SmoothCpu * 0.35);
                         pr.IoRate = Math.Max(0, (pr.IoBytes - old.Io) / secs);
+                        // Windows adds these up in lumps every second or two, so they need more smoothing than the rest.
+                        if (cur.Net >= 0 && old.Net >= 0) { pr.NetRate = Math.Max(0, (cur.Net - old.Net) / secs) * .4 + old.SmoothNet * .6; if (pr.NetRate < 50) pr.NetRate = 0; }
                     }
-                    cur.SmoothCpu = pr.Cpu;
+                    if (cur.Net >= 0 && pr.NetRate < 0) pr.NetRate = 0;
+                    cur.SmoothCpu = pr.Cpu; cur.SmoothNet = Math.Max(0, pr.NetRate);
                     next[pid] = cur;
                     list.Add(pr);
                 }
@@ -108,7 +115,26 @@ namespace Tmn
                 p += spi->NextEntryOffset;
             }
             _prev = next;
+            // Where Windows doesn't count, every number is 0. Saying nothing is honest, "0" would not be.
+            if (!_hasNet) foreach (var x in list) x.NetRate = -1;
             return list;
+        }
+
+        private bool _hasNet; private IntPtr _energy;
+        private static readonly bool Counts = Native.GetProcAddress(Native.GetModuleHandle("kernel32.dll"), "SetThreadDescription") != IntPtr.Zero;   // Windows 10 or later, whatever the manifest says
+        /// <summary>Everything this process has sent and received, from what Windows keeps to work out energy use. Needs no admin rights for your own
+        /// programs. Traffic that stays inside the PC isn't in it. Below 0 when Windows doesn't say.</summary>
+        private long NetBytes(int pid)
+        {
+            if (!Counts || pid <= 4) return -1;
+            IntPtr h = Native.OpenProcess(Native.PROCESS_QUERY_LIMITED_INFORMATION, false, pid); if (h == IntPtr.Zero) return -1;
+            try
+            {
+                const int size = 1024; int got;
+                if (_energy == IntPtr.Zero) _energy = Marshal.AllocHGlobal(size);
+                return Native.NtQueryInformationProcess(h, 76, _energy, size, out got) == 0 && got >= 0x90 ? Math.Max(0, Marshal.ReadInt64(_energy, 0x58)) : -1;
+            }
+            finally { Native.CloseHandle(h); }
         }
 
         private static bool AllSuspended(Native.SYSTEM_PROCESS_INFORMATION* spi)
@@ -122,7 +148,7 @@ namespace Tmn
 
         private SystemStats ReadSystem(List<Proc> procs)
         {
-            var s = new SystemStats { Processes = procs.Count, Uptime = TimeSpan.FromMilliseconds(Native.GetTickCount64()) };
+            var s = new SystemStats { HasNet = _hasNet, Processes = procs.Count, Uptime = TimeSpan.FromMilliseconds(Native.GetTickCount64()) };
             foreach (var p in procs) { s.Threads += p.Threads; s.Handles += p.Handles; }
 
             long idle, kernel, user;
@@ -261,6 +287,7 @@ namespace Tmn
         public void Dispose()
         {
             if (_buf != IntPtr.Zero) { Marshal.FreeHGlobal(_buf); _buf = IntPtr.Zero; }
+            if (_energy != IntPtr.Zero) { Marshal.FreeHGlobal(_energy); _energy = IntPtr.Zero; }
             if (_counters != null) _counters.Dispose();
         }
     }
@@ -321,7 +348,7 @@ namespace Tmn
     /// <summary>GPU, disk and network totals from the performance counters. No admin rights needed.</summary>
     internal sealed class Counters : IDisposable
     {
-        private IntPtr _q, _gpu, _diskIdle, _diskBytes, _down, _up;
+        private IntPtr _q, _gpu, _diskIdle, _diskBytes, _down, _up, _free; private readonly IntPtr[] _kernel = new IntPtr[4];
         private Dictionary<int, double> _lastGpu = new Dictionary<int, double>();
         private readonly object _lock = new object();
         private SystemStats _last = new SystemStats();
@@ -336,6 +363,7 @@ namespace Tmn
             {
                 into.DiskActive = _last.DiskActive; into.DiskBytes = _last.DiskBytes;
                 into.NetDown = _last.NetDown; into.NetUp = _last.NetUp;
+                into.MemKernel = _last.MemKernel; into.MemFree = _last.MemFree;
                 into.Gpu = _last.Gpu; into.HasGpu = _last.HasGpu;
                 return _lastGpu;
             }
@@ -351,6 +379,9 @@ namespace Tmn
                 Native.PdhAddEnglishCounter(_q, @"\PhysicalDisk(_Total)\Disk Bytes/sec", IntPtr.Zero, out _diskBytes);
                 Native.PdhAddEnglishCounter(_q, @"\Network Interface(*)\Bytes Received/sec", IntPtr.Zero, out _down);
                 Native.PdhAddEnglishCounter(_q, @"\Network Interface(*)\Bytes Sent/sec", IntPtr.Zero, out _up);
+                string[] held = { "Pool Paged Resident Bytes", "Pool Nonpaged Bytes", "System Driver Resident Bytes", "System Code Resident Bytes" };
+                for (int i = 0; i < held.Length; i++) Native.PdhAddEnglishCounter(_q, @"\Memory\" + held[i], IntPtr.Zero, out _kernel[i]);
+                Native.PdhAddEnglishCounter(_q, @"\Memory\Free & Zero Page List Bytes", IntPtr.Zero, out _free);
                 Native.PdhCollectQueryData(_q);
                 return;
             }
@@ -379,6 +410,8 @@ namespace Tmn
             // The busiest adapter, not the sum: a VPN would otherwise count every byte twice.
             foreach (var kv in Values(_down)) s.NetDown = Math.Max(s.NetDown, kv.Value);
             foreach (var kv in Values(_up)) s.NetUp = Math.Max(s.NetUp, kv.Value);
+            foreach (var c in _kernel) foreach (var kv in Values(c)) s.MemKernel += kv.Value;
+            foreach (var kv in Values(_free)) s.MemFree = kv.Value;
             lock (_lock) { _last = s; _lastGpu = perPid; }
         }
 

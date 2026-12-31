@@ -37,7 +37,8 @@ namespace Tmn
         static int Main(string[] a)
         {
             string part = a.Length > 0 ? a[0] : "";
-            var parts = new Dictionary<string, Action> { { "rules", () => { Order(); Rules(); UpdateRules(); LoadRules(); SlowdownRules(); ReliefRules(); NewsRules(); AlarmRules(); FactRules(); OffenderRules(); OptimizeRules(); SetupRules(); StartupLeak(); SignInRules(); AutostartRules(); } }, { "live", Live }, { "kill", () => { Killing(); Leaving(); } }, { "windows", KillingWindows },
+            if (part == "make-past") { MakePast(a[1]); return 0; }
+            var parts = new Dictionary<string, Action> { { "rules", () => { Order(); Rules(); UpdateRules(); LoadRules(); SlowdownRules(); PastRules(); MemoryRules(); Languages(); ReliefRules(); NewsRules(); AlarmRules(); FactRules(); OffenderRules(); OptimizeRules(); SetupRules(); StartupLeak(); SignInRules(); AutostartRules(); } }, { "live", Live }, { "kill", () => { Killing(); Leaving(); } }, { "windows", KillingWindows },
                 { "hang", Hanging }, { "lookups", () => { LookupTests(); StartupTests(); } } };
             // Each part gets its own copy of the test program, so parts can run side by side.
             string dir = Path.Combine(Path.GetTempPath(), "tmn-tests", Process.GetCurrentProcess().Id + "");
@@ -131,6 +132,9 @@ namespace Tmn
             var both = Watch(30, i => Stats(99, 95, 1), i => new List<Program>());
             Check("two problems at once", both.Headline == "Memory is almost full, and the processor is very busy", both.Headline);
             var disk = Watch(30, i => Stats(5, 40, 90), i => new List<Program> { Prog("Cache", 0, 1000, 900e6), Prog("Copy", 0, 1000, 80e6) });
+            Strain of; double share; var c = busy.Cause(out of, out share); Check("the one program behind it is named", c != null && c.Key == "Busy" && of == Strain.Cpu && share > .7);
+            Check("nobody is blamed on a calm PC", calm.Cause(out of, out share) == null);
+            Check("nor when many share it", Watch(90, i => Stats(97, 40, 1), i => new List<Program> { Prog("A", 20, 1000), Prog("B", 20, 1000), Prog("C", 20, 1000) }).Cause(out of, out share) == null);
             Check("nobody is blamed for more than the disk did", disk.Top(4).Count == 1 && disk.Top(4)[0].Key == "Copy", disk.Headline);
             var hung = Watch(30, i => Stats(5, 40, 1), i => new List<Program> { Prog("Stuck", 0, 1000, 0, true) });
             Check("a stuck program is named", hung.Headline == "Stuck is not responding" && hung.Top(4)[0].Hung);
@@ -146,7 +150,7 @@ namespace Tmn
             return t;
         }
 
-        static string Helped(double cpu0, double mem0, double cpu1, double mem1, bool strained, bool still, bool act = true)
+        static string Helped(double cpu0, double mem0, double cpu1, double mem1, bool strained, string still, bool act = true)
         {
             var r = new Relief(); var t = new DateTime(2026, 1, 1); string said = null;
             for (int i = 0; i < 10; i++) r.Add(new SystemStats { Cpu = cpu0, MemUsed = (ulong)mem0 }, t.AddSeconds(i));
@@ -302,8 +306,8 @@ namespace Tmn
             var asks = Start("tray ask"); Thread.Sleep(1500); s.Take(); Thread.Sleep(300); snap = s.Take(); var time = Stopwatch.StartNew();
             Check("one that asks its user something is never forced", Killer.AskToLeave(only(asks)) != null && Alive(asks.Id), time.Elapsed.TotalSeconds.ToString("0") + " s");
             int port; var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop();
-            var a = Start("listen " + port); Thread.Sleep(800); var b = Start("talk " + port); Thread.Sleep(1200);
-            Check("sees who talks to whom", Ports.Links().Exists(x => x.Key == b.Id) || Ports.Links().Exists(x => x.Value == b.Id), string.Join(" ", Ports.Links().Select(x => x.Key + "-" + x.Value).Take(5)) + ", own " + a.Id + " " + b.Id);
+            var a = Start("listen " + port); Soon(() => System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x => x.Port == port)); var b = Start("talk " + port);
+            Check("sees who talks to whom", Soon(() => Ports.Links().Exists(x => x.Key == b.Id || x.Value == b.Id)), string.Join(" ", Ports.Links().Select(x => x.Key + "-" + x.Value).Take(5)) + ", own " + a.Id + " " + b.Id);
             s.Dispose();
         }
 
@@ -337,14 +341,20 @@ namespace Tmn
         static void ReliefRules()
         {
             Console.WriteLine("Did it help?");
-            string s = Helped(98, 8e9, 30, 8e9, true, false); Check("says what got better, and the ending itself doesn't count", s == "After ending Hog, the processor went from 98% to 30%. The PC can keep up again.", s);
-            s = Helped(98, 15e9, 95, 12e9, true, true); Check("says when it is still busy", s == "After ending Hog, memory in use went from 15 GB to 12 GB. It is still busy.", s);
-            s = Helped(98, 8e9, 97, 8e9, true, true); Check("admits when it didn't help", s == "After ending Hog not much changed. Something else is slowing the PC down.", s);
-            Check("says nothing about small things", Helped(12, 8e9, 10, 8e9, false, false) == null && Helped(12, 8e9, 40, 8e9, false, false) == null);
-            Check("says nothing when nothing was ended", Helped(98, 8e9, 30, 8e9, true, false, false) == null);
+            string s = Helped(98, 8e9, 30, 8e9, true, ""); Check("says what got better, and the ending itself doesn't count", s == "After ending Hog, the processor went from 98% to 30%. The PC can keep up again.", s);
+            s = Helped(98, 15e9, 95, 12e9, true, "The processor is still busy."); Check("says what is still busy", s == "After ending Hog, memory in use went from 15 GB to 12 GB. The processor is still busy.", s);
+            s = Helped(98, 8e9, 97, 8e9, true, "The processor is still busy."); Check("admits when it didn't help", s == "After ending Hog not much changed. Something else is slowing the PC down.", s);
+            Check("says nothing about small things", Helped(12, 8e9, 10, 8e9, false, "") == null && Helped(12, 8e9, 40, 8e9, false, "") == null);
+            Check("says nothing when nothing was ended", Helped(98, 8e9, 30, 8e9, true, "", false) == null);
             var p = new Program { Main = Fake(5, 0, @"C:\P\x.exe", "X") }; p.Procs.Add(p.Main); Check("nothing on screen is said so", Plain.Cost(p) == "It has no window open.");
             p.Main.Windows = new List<WindowInfo> { new WindowInfo { Title = "a" }, new WindowInfo { Title = "b" } }; Check("counts its windows", Plain.Cost(p) == "Ending it closes its 2 windows.");
-            p.UnsavedTitle = "*a"; Check("unsaved work comes first", Plain.Cost(p).StartsWith("Has unsaved")); p.Safety = Safety.Locked; Check("what can't be ended costs nothing", Plain.Cost(p) == null);
+            p.Main.Windows = new List<WindowInfo> { new WindowInfo { Title = "Exporting video" } }; Check("says what its only window is about", Plain.Cost(p) == "Ending it closes its window: Exporting video");
+            p.Main.Windows[0].Title = new string('a', 200); Check("a long title is cut", Plain.Cost(p).Length < 120);
+            p.Main.Windows[0].Title = " "; Check("a window without a title stays plain", Plain.Cost(p) == "Ending it closes its window.");
+            Check("a slowdown says how long it took", Fmt.About(TimeSpan.FromSeconds(228)) == "3 min 48 s" && Fmt.About(TimeSpan.FromSeconds(120)) == "2 min" && Fmt.About(TimeSpan.FromSeconds(59)) == "59 s" && Fmt.About(TimeSpan.FromSeconds(3595)) == "1 h 0 min", Fmt.About(TimeSpan.FromSeconds(228)) + ", " + Fmt.About(TimeSpan.FromSeconds(3595)));
+            Check("a title that says nothing is left out beside the number", Plain.Words(p, null) == "" ); p.Main.Windows[0].Title = "Exporting video, 41%"; Check("one that says something is shown", Plain.Words(p, null) == "Exporting video, 41%");
+            Check("what is known goes first, one sentence of it", Plain.Words(p, "Sends documents to the printer. More.") == "Sends documents to the printer");
+            p.UnsavedTitle = "*a"; Check("unsaved work comes first", Plain.Cost(p).StartsWith("It has unsaved") && Plain.Words(p, null) == "Has unsaved changes"); p.Safety = Safety.Locked; Check("what can't be ended costs nothing", Plain.Cost(p) == null);
         }
 
         static void SlowdownRules()
@@ -393,6 +403,78 @@ namespace Tmn
             twin.Finish(); var t2 = Feed(twin, DateTime.UtcNow.AddMinutes(1), 60, 1, busy, hog); Feed(twin, t2, 60, 1, calm, idle); Check("another TMN doesn't bring the old list back", new SlowdownLog(file).All().Count == 1 && twin.All().Count == 1, twin.All().Count + "");
             var full = new SlowdownLog(null); var promised = Stats(5, 40, 1); promised.CommitLimit = 100; promised.CommitUsed = 99; Feed(full, begin, 60, 1, promised, idle); Check("memory that is only promised is not a slowdown", full.All().Count == 0);
             File.Delete(file);
+        }
+
+        static void PastRules()
+        {
+            Console.WriteLine("Any moment of the last 7 days");
+            foreach (double v in new[] { 600.0, 5e3, 1e5, 3e6, 9e8, 4e10 }) Check("a rate of " + Fmt.Rate(v) + " survives in one byte", Math.Abs(PastLog.Rate(PastLog.Rate(v)) - v) <= Math.Max(300, v * .05), Fmt.Rate(PastLog.Rate(PastLog.Rate(v))));
+            foreach (long v in new[] { 0L, 7L << 20, 900L << 20, 31L << 30, 90L << 30 }) Check("and " + Fmt.Bytes(v) + " in two", Math.Abs(PastLog.Memory(PastLog.Memory(v)) - v) <= 16 << 20);
+            string dir = Path.Combine(Path.GetTempPath(), "tmn-tests", "past" + Process.GetCurrentProcess().Id); if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            var from = DateTime.UtcNow.Date.AddDays(-1).AddHours(23).AddMinutes(30); var log = new PastLog(dir) { Batch = int.MaxValue };
+            Func<int, List<Program>> run = i => { var a = Prog("A", 40, 2000000000, 5e6); a.NetRate = 2e6; a.Path = @"C:\A\a.exe"; var w = Prog("W", 0, 1000); w.Section = Section.Apps; var small = Prog("Small", .1, 1000); small.Section = Section.Background; a.Section = Section.Background; var l = new List<Program> { small, w, a }; if (i >= 30) { var b = Prog("B", 90, 60000000); b.Section = Section.Background; l.Add(b); } return l; };
+            Action<PastLog, int, int> feed = (l, a, b) => { for (int i = a; i < b; i++) for (int s = 0; s < 60; s += 10) l.Add(Stats(i >= 30 ? 90 : 10, 50, 3), run(i), from.AddMinutes(i).AddSeconds(s)); };
+            feed(log, 0, 60); feed(log, 75, 90); log.Finish();
+            var all = log.Between(from, from.AddHours(3));
+            Check("every minute is there, across midnight, and a pause stays a gap", all.Count == 75 && all[0].Utc == from && all[59].Utc == from.AddMinutes(59) && all[60].Utc == from.AddMinutes(75) && Directory.GetFiles(dir).Length == 2, all.Count + " minutes, " + Directory.GetFiles(dir).Length + " files");
+            Check("with its numbers", all[5].Cpu == 10 && all[5].Mem == 50 && all[5].Disk == 3 && all[40].Cpu == 90 && all[5].Programs == 3);
+            var who = log.Who(all[5]); Check("and who was running: the heavy ones and those with a window", who.Count == 2 && who[0].Key == "A" && who[0].Cpu == 40 && Math.Abs(who[0].Memory - 2e9) < 2e6 && Math.Abs(who[0].Net - 2e6) < 1e5 && who[0].Path == @"C:\A\a.exe" && who[1].Key == "W" && who[1].Path == null, string.Join(", ", who.Select(w => w.Name)));
+            Check("a program that started later is only there later", log.Who(all[40])[0].Key == "B" && !who.Exists(w => w.Key == "B"));
+            var again = new PastLog(dir) { Batch = int.MaxValue }; feed(again, 85, 95); again.Finish(); all = again.Between(from, from.AddHours(3));
+            Check("another start goes on where the last one stopped, no minute twice", all.Count == 80 && all.Select(m => m.Utc).Distinct().Count() == 80 && again.Who(all[79])[0].Key == "B", all.Count + "");
+            feed(log, 95, 97); log.Finish(); feed(again, 97, 99); again.Finish(); all = again.Between(from, from.AddHours(3)); Check("two TMNs can share the files", all.Count == 84 && log.Who(all[83])[0].Name == "B" && again.Who(all[81])[0].Name == "B", all.Count + "");
+            string file = Directory.GetFiles(dir).OrderBy(f => f).Last(); using (var f = File.OpenWrite(file)) f.SetLength(f.Length - 7);
+            Check("a file cut off by a power cut loses one minute", new PastLog(dir).Between(from, from.AddHours(3)).Count == 83);
+            var third = new PastLog(dir) { Batch = int.MaxValue }; feed(third, 99, 101); third.Finish(); Check("and goes on after it", third.Between(from, from.AddHours(3)).Count == 85);
+            File.WriteAllText(Path.Combine(dir, "past-2020-01-01.dat"), "old"); feed(third, 101, 102); third.Finish(); Check("a week later it is forgotten", !File.Exists(Path.Combine(dir, "past-2020-01-01.dat")));
+            using (File.Open(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { feed(third, 102, 103); Log.Off = true; third.Finish(); Log.Off = false; }
+            third.Flush(); Check("a file in use is written later", third.Between(from, from.AddHours(3)).Count == 87);
+            third.Clear(); Check("cleared is cleared", third.Between(from, from.AddHours(3)).Count == 0 && Directory.GetFiles(dir).Length == 0);
+            var day = new PastLog(dir) { Batch = int.MaxValue }; var many = Enumerable.Range(0, 80).Select(i => Prog("Program number " + i, i % 4, (i % 30) * 10000000L)).ToList(); var start = DateTime.UtcNow.Date.AddDays(-1);
+            for (int i = 0; i < 1440; i++) { day.Add(Stats(20, 50, 3), many, start.AddMinutes(i)); if (i % 200 == 199) day.Flush(); } day.Finish(); long size = new FileInfo(Directory.GetFiles(dir)[0]).Length;
+            var sw = Stopwatch.StartNew(); int n = day.Between(start, start.AddDays(1)).Count; Check("a whole day is small and quick to read", n == 1440 && size < 700000 && sw.ElapsedMilliseconds < 1500, size / 1024 + " KB, " + sw.ElapsedMilliseconds + " ms");
+            Directory.Delete(dir, true);
+        }
+
+        /// <summary>A made-up week for pictures and window tests: a working day each day, a heavy hour, and nights without TMN.</summary>
+        static void MakePast(string dir)
+        {
+            var log = new PastLog(dir) { Batch = int.MaxValue }; var r = new Random(5); double cpu = 10, mem = 40; DateTime now = DateTime.UtcNow, t = now.Date.AddDays(-6);
+            string[] names = { "My browser", "My chat", "My music player", "My editor", "My mail", "My file sync", "My game store", "My notes", "My printer helper", "My backup" };
+            for (; t < now; t = t.AddMinutes(1))
+            {
+                var l = t.ToLocalTime(); double h = l.TimeOfDay.TotalHours; if (h < 7.5 + l.Day % 3 && l.Date != DateTime.Today || h > 23 && l.Date != DateTime.Today) continue;
+                bool heavy = h > 14 && h < 15.2; cpu += (heavy ? 85 - cpu : 14 - cpu) * .2 + r.Next(-6, 7); mem += ((heavy ? 82 : 38 + 6 * Math.Sin(h)) - mem) * .05; cpu = Math.Max(2, Math.Min(99, cpu));
+                var who = new List<Program>(); for (int i = 0; i < names.Length; i++) { var p = Prog(names[i], i < 4 ? cpu / (6 + i * 3) : .2, (long)(2.4e9 / (i + 1)), i * 20e3); p.NetRate = i == 0 ? 400e3 : i * 1500; p.Section = i < 5 ? Section.Apps : Section.Background; p.Key = "made|" + p.Name; who.Add(p); }
+                if (heavy) { var v = Prog("My video export", cpu * .8, 6100000000, 42e6); v.Section = Section.Apps; v.Key = "made|export"; who.Add(v); }
+                var s = Stats(cpu, mem, heavy ? 35 : 3); s.Gpu = heavy ? 40 : 4; s.NetDown = 600e3; log.Add(s, who, t); if (t.Minute == 0) log.Flush();
+            }
+            log.Finish();
+        }
+
+        static void MemoryRules()
+        {
+            Console.WriteLine("Where the memory is");
+            Func<double, double, double, List<MemoryPart>> parts = (used, kernel, free) =>
+            {
+                var a = Prog("A", 0, 3000000000); a.Procs.Add(new Proc { Name = "a.exe", PrivateBytes = 3000000000 }); a.Section = Section.Background; var w = Prog("W", 0, 500000000); w.Section = Section.Windows; w.Procs.Add(new Proc { Name = "w.exe", PrivateBytes = 400000000 }); w.Procs.Add(new Proc { Name = "Memory Compression", PrivateBytes = 100000000 });
+                return MemoryParts.Of(new Snapshot { Programs = new List<Program> { a, w }, Stats = new SystemStats { MemTotal = 16000000000, MemUsed = (ulong)used, MemKernel = kernel, MemFree = free } });
+            };
+            var p = parts(8e9, 1.5e9, 2e9); Check("adds up to all the memory there is", Math.Abs(p.Sum(x => x.Bytes) - 16e9) < 1 && p.Count == 7, string.Join(", ", p.Select(x => x.Name + " " + Fmt.Bytes(x.Bytes))));
+            Check("and what is in use to what is in use", Math.Abs(p.Where(x => !x.Ready).Sum(x => x.Bytes) - 8e9) < 1);
+            p = parts(3.2e9, 1.5e9, 20e9); Check("numbers that don't fit together never go below zero or above the total", p.TrueForAll(x => x.Bytes >= 0) && Math.Abs(p.Sum(x => x.Bytes) - 16e9) < 1);
+            p = parts(8e9, 0, 0); Check("adds up where Windows says less, too", Math.Abs(p.Sum(x => x.Bytes) - 16e9) < 1 && p.Count == 5);
+        }
+
+        static void Languages()
+        {
+            Console.WriteLine("Languages");
+            L.Use("sl", "a note\n= Memory\n> Pomnilnik\n= {0} of {1}\n> {1}, od tega {0}\n= Broken {0}\n> Zlomljeno {3}\n= day|days\n> dan|dneva|dnevi|dni\n= Empty\n> \n= Two\\nlines\n> Dve\\nvrstici\n");
+            Check("says what the file says", L.T("Memory") == "Pomnilnik" && L.T("Two\nlines") == "Dve\nvrstici"); Check("and English for what it leaves out", L.T("Disk") == "Disk" && L.T("Empty") == "Empty");
+            Check("words can change places", L.F("{0} of {1}", 1, 2) == "2, od tega 1"); Check("a mistake in the braces breaks nothing", L.F("Broken {0}", 5) == "Broken 5");
+            Check("four forms in Slovene", string.Join(" ", new[] { 1, 2, 3, 5, 101, 102, 11 }.Select(n => L.N(n, "day", "days"))) == "1 dan 2 dneva 3 dnevi 5 dni 101 dan 102 dneva 11 dni"); Check("and two where nothing is translated", L.N(1, "disk", "disks") == "1 disk" && L.N(2, "disk", "disks") == "2 disks");
+            L.Use("sl", "= d MMMM\n> d. MMMM\n= dddd, d MMMM\n> dddd, d. MMMM\n"); var last = new DateTime(2026, 12, 31); Check("a date in a sentence and one above a list", Fmt.Day(last) == "31. decembra" && Fmt.Day(last, true).EndsWith(", 31. december"), Fmt.Day(last) + ", " + Fmt.Day(last, true));
+            L.Use("en", null); Check("and back to English", L.T("Memory") == "Memory" && L.N(2, "day", "days") == "2 days");
         }
 
         static void SignInRules()
@@ -589,6 +671,14 @@ namespace Tmn
                 Check("measures memory", mb > 195 && mb < 260, mb.ToString("0") + " MB for a 200 MB block");
                 Check("system numbers make sense", snap.Stats.Cpu > 0 && snap.Stats.MemUsed > 0 && snap.Stats.MemUsed < snap.Stats.MemTotal && snap.Stats.Cores.Length == Environment.ProcessorCount,
                     "cpu " + snap.Stats.Cpu.ToString("0") + "%, gpu " + snap.Stats.Gpu.ToString("0") + "%, disk " + snap.Stats.DiskActive.ToString("0") + "%");
+                // Needs the internet. Without it the rate stays 0, which is right too, and only that is checked.
+                var get = Start("fetch https://github.com/aljaztajhman/tmn-downloads/releases/download/v2.0.0/TMN.exe"); Snapshot net = null; double most = -1;
+                for (int i = 0; i < 12; i++) { Thread.Sleep(1000); net = s.Take(); Proc g; if (net.ByPid.TryGetValue(get.Id, out g)) most = Math.Max(most, g.NetRate); }
+                bool online = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
+                if (net.Stats.HasNet) Check("measures network use per program", online ? most > 50e3 : most == 0, Fmt.Rate(most) + " at most, whole PC " + Fmt.Rate(net.Stats.NetDown) + ", " + net.ByPid.Values.Count(p => p.NetRate >= 0) + " of " + net.ByPid.Count + " processes readable");
+                else Check("says nothing about the network where Windows doesn't", net.ByPid.Values.All(p => p.NetRate < 0));
+                Check("a program that sends nothing shows 0", net.ByPid[burn.Id].NetRate == (net.Stats.HasNet ? 0 : -1));
+                sw.Restart(); s.Take(); Check("and it stays fast", sw.ElapsedMilliseconds < 150, sw.ElapsedMilliseconds + " ms");
                 foreach (var n in new[] { "csrss.exe", "lsass.exe", "wininit.exe", "services.exe", "System" })
                     foreach (var pg in snap.Programs.Where(x => x.Procs.Exists(p => p.Name == n))) Check("live " + n + " is locked", pg.Safety == Safety.Locked);
                 if (Environment.GetCommandLineArgs().Contains("--list"))
@@ -648,6 +738,9 @@ namespace Tmn
             if (h == IntPtr.Zero) return "closed"; try { return Slower.Read(h).Encode(); } finally { Native.CloseHandle(h); }
         }
 
+        /// <summary>Starting and ending takes longer on a busy PC, and these tests run beside others.</summary>
+        static bool Soon(Func<bool> ok) { for (int i = 0; i < 40; i++) { Thread.Sleep(250); if (ok()) return true; } return false; }
+
         static void Slowing(Sampler s)
         {
             string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tmn-slower-" + Process.GetCurrentProcess().Id + ".txt"); System.IO.File.Delete(file);
@@ -667,17 +760,17 @@ namespace Tmn
             Check("full speed in one TMN isn't undone by another", it.All().Count == 0 && g.Procs.All(p => Look(p.Pid) == before[p.Pid]), Look(g.Procs[0].Pid));
             two.Slow(g); it.Tick(s.Take()); Check("and one knows what the other slowed down", it.Find(g.Key) != null && it.Release(g.Key) && g.Procs.All(p => Look(p.Pid) == before[p.Pid]), Look(g.Procs[0].Pid));
             using (var low = Process.GetProcessById(g.Procs[3].Pid)) { low.PriorityClass = ProcessPriorityClass.Idle; string own = Look(low.Id); it.Slow(g); it.Release(g.Key); Check("a low priority someone chose comes back", Look(low.Id) == own, own + " to " + Look(low.Id)); low.PriorityClass = ProcessPriorityClass.Normal; }
-            it.Slow(g); it.SetAlways(g.Key, true); Killer.End(g.Procs); Thread.Sleep(300);
-            it.Tick(s.Take()); Check("remembers one to always slow down", it.Find(g.Key) != null && !it.Find(g.Key).Running);
-            it = new Slower(file); var again = Start("sleep"); Thread.Sleep(600); it.Tick(s.Take()); Check("slows it down when it comes back", slow(again.Id));
-            it.SetAlways(g.Key, false); Killer.End(new[] { s.Take().ByPid[again.Id] }); Thread.Sleep(300); it.Tick(s.Take()); Check("otherwise it ends with the program", it.All().Count == 0);
+            it.Slow(g); it.SetAlways(g.Key, true); Killer.End(g.Procs);
+            Check("remembers one to always slow down", Soon(() => { it.Tick(s.Take()); return it.Find(g.Key) != null && !it.Find(g.Key).Running; }));
+            it = new Slower(file); var again = Start("sleep"); Check("slows it down when it comes back", Soon(() => { it.Tick(s.Take()); return slow(again.Id); }));
+            it.SetAlways(g.Key, false); Killer.End(new[] { s.Take().ByPid[again.Id] }); Check("otherwise it ends with the program", Soon(() => { it.Tick(s.Take()); return it.All().Count == 0; }));
             // A launcher is slow, and what it opens belongs to another program.
             string other = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "TmnTestGame" + (Environment.Is64BitProcess ? 64 : 32) + ".exe"); System.IO.File.Copy(_dummy, other, true);
             var launcher = Start("launch \"" + other + "\""); Thread.Sleep(600); var lp = Find(s.Take(), launcher); it.Slow(lp);
-            Process game = null; for (int i = 0; i < 80 && game == null; i++) { Thread.Sleep(100); game = Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(other)).FirstOrDefault(); }
+            Process game = null; for (int i = 0; i < 400 && game == null; i++) { Thread.Sleep(100); game = Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(other)).FirstOrDefault(); }
             Check("what it opens starts out slow", game != null && slow(game.Id)); if (game == null) { launcher.Kill(); return; }
             Thread.Sleep(300); it.Tick(s.Take()); Check("and gets full speed at once, though its launcher stays slow", !slow(game.Id) && slow(launcher.Id), Look(game.Id));
-            game.Kill(); game.WaitForExit(5000); launcher.Kill(); launcher.WaitForExit(5000); it.Release(lp.Key); System.IO.File.Delete(other); System.IO.File.Delete(file);
+            game.Kill(); game.WaitForExit(20000); launcher.Kill(); launcher.WaitForExit(20000); it.Release(lp.Key); System.IO.File.Delete(other); System.IO.File.Delete(file);
         }
 
         /// <summary>On a busy PC five processes can take many seconds to start.</summary>

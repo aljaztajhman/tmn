@@ -13,7 +13,7 @@ namespace Tmn
         public bool Enabled;
         public bool NeedsAdmin, Missing;
         public bool TryFirst;        // may need admin rights: only trying tells
-        public string Product = "", How = "When you sign in";
+        public string Product = "", How = L.T("When you sign in");
         public Zone Zone;
         public string Target, TargetCommand;   // what a shortcut opens
     }
@@ -161,7 +161,7 @@ namespace Tmn
                 using (var root = Root(false))
                 using (var k = root.OpenSubKey(Packaged + "\\" + name, true))
                 {
-                    if (k == null) throw new InvalidOperationException("That app is no longer installed.");
+                    if (k == null) throw new InvalidOperationException(L.T("That app is no longer installed."));
                     k.SetValue("State", on ? 2 : 1, RegistryValueKind.DWord);
                 }
                 return;

@@ -1,0 +1,2470 @@
+name: Slovenščina
+
+= Memory is almost full
+> Pomnilnik je skoraj poln
+
+= {0} keeps the processor busy
+> {0} močno obremenjuje procesor
+
+= {0} keeps the disk busy
+> {0} močno obremenjuje disk
+
+= {0} uses {1}, the most. Click to see it in TMN.
+> {0} porabi največ: {1}. Kliknite za prikaz v TMN.
+
+= {0} for {1}. Click to end it or slow it down.
+> {0}, že {1}. Kliknite, da ga končate ali upočasnite.
+
+= {0}% of the processor
+> {0} % procesorja
+
+= TMN couldn’t start: {0}\n\nDetails are in {1}
+> TMN se ni mogel zagnati: {0}\n\nPodrobnosti so v {1}
+
+= Driver
+> Gonilnik
+
+= Service, when something asks for it
+> Storitev, ko jo kaj potrebuje
+
+= Service, about two minutes after Windows starts
+> Storitev, približno dve minuti po zagonu sistema Windows
+
+= Service, when Windows starts
+> Storitev, ob zagonu sistema Windows
+
+= Part of Windows
+> Del sistema Windows
+
+= Task, when you sign in
+> Opravilo, ob prijavi
+
+= Task, when Windows starts
+> Opravilo, ob zagonu sistema Windows
+
+= Task, when you lock or unlock the PC
+> Opravilo, ko zaklenete ali odklenete računalnik
+
+= Task, on a schedule
+> Opravilo, po urniku
+
+= Task, when something happens on the PC
+> Opravilo, ko se v računalniku kaj zgodi
+
+= That service is no longer installed.
+> Ta storitev ni več nameščena.
+
+= Drive {0} is almost full
+> Pogon {0} je skoraj poln
+
+= {0} of {1} is free. Windows needs room there to work and to update.
+> Prosto: {0} od {1}. Windows potrebuje prostor za delo in posodobitve.
+
+= See what takes up space
+> Pokaži, kaj zaseda prostor
+
+= Windows hasn’t restarted for {0}
+> Čas od zadnjega zagona sistema Windows: {0}
+
+= Windows is waiting for a restart
+> Windows čaka na ponovni zagon
+
+= It has an update to finish.
+> Dokončati mora posodobitev.
+
+= Choosing Restart often helps. Shutting down may not count, because Windows can save its state and pick it up again.
+> Pogosto pomaga, če izberete Znova zaženi. Zaustavitev včasih ne zadošča, ker Windows lahko shrani svoje stanje in z njim nadaljuje.
+
+= Open Windows Update
+> Odpri Windows Update
+
+= Energy saver is on
+> Varčevanje z energijo je vklopljeno
+
+= Windows holds the PC back to use less power.
+> Windows zadržuje računalnik, da porabi manj energije.
+
+= Power settings
+> Nastavitve napajanja
+
+= Battery saver is on
+> Varčevanje z baterijo je vklopljeno
+
+= Windows holds the PC back to make the battery last longer.
+> Windows zadržuje računalnik, da baterija zdrži dlje.
+
+= Battery settings
+> Nastavitve baterije
+
+= Memory was almost full {0} times in the last 7 days
+> Pomnilnik je bil v zadnjih 7 dneh skoraj poln: {0}-krat
+
+= {0} used the most every time.
+> {0} je vsakič porabil največ.
+
+= {0} used the most {1} of those times.
+> {0} je porabil največ {1}-krat od tega.
+
+= Keeping fewer programs open helps.
+> Pomaga, če je odprtih manj programov.
+
+= See when
+> Pokaži, kdaj
+
+= free space on {0}
+> prostor na pogonu {0}
+
+= the time since the last restart
+> čas od zadnjega zagona
+
+= battery saver
+> varčevanje z baterijo
+
+= TMN also checked {0}. Nothing stands out.
+> TMN je preveril tudi: {0}. Nič ne izstopa.
+
+= If only one program or website is slow, the cause is probably there or in the internet connection, which TMN doesn’t test.
+> Če je počasen samo en program ali spletno mesto, je vzrok najbrž tam ali v internetni povezavi, ki je TMN ne preverja.
+
+= day|days
+> dan|dneva|dnevi|dni
+
+= dddd, d MMMM
+> dddd, d. MMMM
+
+= d MMMM
+> d. MMMM
+
+= {0} and {1}
+> {0} in {1}
+
+= {0} (service)
+> {0} (storitev)
+
+= {0} (another user)
+> {0} (drug uporabnik)
+
+= {0} separate things run on {1}. Open the row to end just one of them.
+> Na programu {1} teče več ločenih stvari: {0}. Odprite vrstico, da končate samo eno.
+
+= Windows stops working the moment this ends, so TMN won't end it.
+> Windows se ustavi v trenutku, ko se to konča, zato TMN tega ne konča.
+
+= This runs Windows services such as sound, network and updates, so TMN won't end it.
+> To poganja storitve sistema Windows, kot so zvok, omrežje in posodobitve, zato TMN tega ne konča.
+
+= Ending this would crash Windows or sign you out, so TMN won't end it.
+> Konec tega bi sesul Windows ali vas odjavil, zato TMN tega ne konča.
+
+= Windows protects this from being ended, even by an admin. Security software often runs like that.
+> Windows to varuje pred koncem, tudi pred skrbnikom. Tako pogosto teče varnostna programska oprema.
+
+= This belongs to another person who is signed in to this PC. They would lose what they haven't saved.
+> To pripada drugi osebi, ki je prijavljena v ta računalnik. Izgubila bi, česar ni shranila.
+
+= This is part of Windows. It usually starts again by itself.
+> To je del sistema Windows. Običajno se zažene znova samo.
+
+= This belongs to a device driver. Something like sound or the touchpad may stop until you restart.
+> To pripada gonilniku naprave. Zvok, sledilna ploščica ali kaj podobnega morda ne bo delovalo do ponovnega zagona.
+
+= The taskbar, the desktop and your folder windows. TMN restarts it instead of ending it.
+> Opravilna vrstica, namizje in okna map. TMN jih znova zažene, namesto da bi jih končal.
+
+= Windows Explorer
+> Raziskovalec
+
+= Windows services
+> Storitve sistema Windows
+
+= Windows kernel
+> Jedro sistema Windows
+
+= Extension
+> Razširitev
+
+= Page or tab
+> Stran ali zavihek
+
+= Graphics
+> Grafika
+
+= Crash reporter
+> Poročanje o sesutjih
+
+= Network
+> Omrežje
+
+= Sound
+> Zvok
+
+= Storage
+> Shramba
+
+= Video
+> Video
+
+= Helper
+> Pomočnik
+
+= Main process
+> Glavni proces
+
+= Still open
+> Še odprt
+
+= It didn’t answer. It may be asking you something
+> Ni se odzval. Morda vas kaj sprašuje
+
+= It said it can’t close now
+> Sporočil je, da se zdaj ne more zapreti
+
+= Taking a look…
+> Pogled v teku…
+
+= processor
+> procesor
+
+= disk
+> disk
+
+= graphics card
+> grafična kartica
+
+= Memory is almost full, and the {0} is very busy
+> Pomnilnik je skoraj poln, zelo obremenjeno je še: {0}
+
+= Memory is almost full, and the {0} are very busy
+> Pomnilnik je skoraj poln, zelo obremenjeno je še: {0}
+
+= The {0} is very busy
+> Zelo obremenjeno: {0}
+
+= The {0} are very busy
+> Zelo obremenjeno: {0}
+
+= {0} is not responding
+> {0} se ne odziva
+
+= {0} not responding
+> {0}
+
+= Nothing is slowing this PC down
+> Nič ne upočasnjuje računalnika
+
+= This takes a few seconds.
+> To traja nekaj sekund.
+
+= Windows now moves data to the disk to make room, and that slows everything down.
+> Windows zdaj seli podatke na disk, da naredi prostor, in to upočasni vse.
+
+= Programs have to wait for their turn.
+> Programi morajo čakati, da pridejo na vrsto.
+
+= Opening programs and files takes longer.
+> Odpiranje programov in datotek traja dlje.
+
+= That is normal in games and video. Otherwise, see what is using it.
+> Pri igrah in videu je to običajno. Sicer poglejte, kaj jo uporablja.
+
+= The rest of the PC can keep up.
+> Ostali računalnik dohaja.
+
+= The processor, memory and disk can all keep up.
+> Procesor, pomnilnik in disk vsi dohajajo.
+
+= program is|programs are
+> program se ne odziva|programa se ne odzivata|programi se ne odzivajo|programov se ne odziva
+
+= Runs the services Windows needs: network, sound, updates, printing and more. Many of these at once is normal.
+> Poganja storitve, ki jih Windows potrebuje: omrežje, zvok, posodobitve, tiskanje in drugo. Več takih hkrati je običajno.
+
+= Draws every window on your screen.
+> Izrisuje vsa okna na zaslonu.
+
+= The taskbar, the desktop, the Start button and your folder windows.
+> Opravilna vrstica, namizje, gumb Start in okna map.
+
+= Checks passwords and keeps you signed in.
+> Preverja gesla in skrbi, da ostanete prijavljeni.
+
+= A core part of Windows. The PC stops without it.
+> Osrednji del sistema Windows. Brez njega se računalnik ustavi.
+
+= Handles signing in and locking.
+> Skrbi za prijavo in zaklepanje.
+
+= Starts and watches Windows services.
+> Zaganja in nadzira storitve sistema Windows.
+
+= Starts your Windows session.
+> Zažene vašo sejo sistema Windows.
+
+= Starts the core of Windows when the PC boots.
+> Ob vklopu računalnika zažene jedro sistema Windows.
+
+= The Windows kernel and its drivers. High use here usually points to a driver or disk activity.
+> Jedro sistema Windows in njegovi gonilniki. Visoka poraba tukaj običajno kaže na gonilnik ali delo diska.
+
+= Keeps the Windows settings database in memory.
+> Hrani zbirko nastavitev sistema Windows v pomnilniku.
+
+= Draws fonts in a protected space.
+> Izrisuje pisave v zaščitenem prostoru.
+
+= Indexes your files so search is fast. Busy after many files change, then quiet.
+> Popisuje datoteke, da je iskanje hitro. Dejaven po spremembi veliko datotek, potem miruje.
+
+= The search box in the taskbar and Start.
+> Iskalno polje v opravilni vrstici in meniju Start.
+
+= The Start menu.
+> Meni Start.
+
+= Notification area, calendar and other taskbar pop-ups.
+> Območje za obvestila, koledar in druga okenca opravilne vrstice.
+
+= Quick settings and other taskbar pop-ups.
+> Hitre nastavitve in druga okenca opravilne vrstice.
+
+= Checks permissions for Store apps.
+> Preverja dovoljenja programov iz trgovine.
+
+= Runs Start, the taskbar and notifications.
+> Poganja meni Start, opravilno vrstico in obvestila.
+
+= Runs scheduled Windows tasks.
+> Izvaja načrtovana opravila sistema Windows.
+
+= Handles keyboard layouts and text input.
+> Skrbi za razporeditve tipkovnice in vnos besedila.
+
+= Processes sound. High use often comes from sound effects or a driver.
+> Obdeluje zvok. Visoka poraba je pogosto posledica zvočnih učinkov ali gonilnika.
+
+= Sends documents to your printer.
+> Pošilja dokumente tiskalniku.
+
+= Installs Windows updates. It finishes by itself; let it.
+> Namešča posodobitve sistema Windows. Konča samo, pustite ga.
+
+= Answers questions about the PC for other programs. If it stays busy, another program keeps asking.
+> Drugim programom odgovarja na vprašanja o računalniku. Če je stalno dejaven, ga kak program ves čas sprašuje.
+
+= Runs small Windows components, such as photo thumbnails.
+> Poganja manjše dele sistema Windows, na primer sličice fotografij.
+
+= Draws a console window for a command-line program.
+> Izrisuje okno konzole za program v ukazni vrstici.
+
+= Draws the frame around Store apps.
+> Izrisuje okvir okoli programov iz trgovine.
+
+= The touch keyboard and emoji panel.
+> Tipkovnica na dotik in plošča z emojiji.
+
+= Checks downloads and apps before they run.
+> Preveri prenose in programe, preden se zaženejo.
+
+= Reports the state of Windows Security.
+> Poroča o stanju varnosti sistema Windows.
+
+= Collects compatibility data for Windows updates. Busy for a while, then it ends.
+> Zbira podatke o združljivosti za posodobitve sistema Windows. Nekaj časa je dejaven, potem se konča.
+
+= Runs JavaScript programs, often a developer tool or a local web server.
+> Poganja programe JavaScript, pogosto orodje za razvijalce ali krajevni spletni strežnik.
+
+= Runs a Python script.
+> Poganja skript Python.
+
+= A command line, or a script using it.
+> Ukazna vrstica ali skript, ki jo uporablja.
+
+= A command prompt, or a batch file.
+> Ukazni poziv ali paketna datoteka.
+
+= Shows web content inside another program.
+> Prikazuje spletno vsebino v drugem programu.
+
+= A web browser. Every tab and extension is a process of its own, so many are normal.
+> Spletni brskalnik. Vsak zavihek in vsaka razširitev je svoj proces, zato jih je običajno veliko.
+
+= A web browser. It splits its tabs over several processes, so many are normal.
+> Spletni brskalnik. Zavihke razdeli na več procesov, zato jih je običajno veliko.
+
+= Keeps your files the same on this PC and in OneDrive. Busy while it copies many files.
+> Skrbi, da so datoteke v tem računalniku in v OneDrivu enake. Dejaven, ko kopira veliko datotek.
+
+= Keeps your files the same on this PC and in Dropbox. Busy while it copies many files.
+> Skrbi, da so datoteke v tem računalniku in v Dropboxu enake. Dejaven, ko kopira veliko datotek.
+
+= Keeps your files the same on this PC and in Google Drive. Busy while it copies many files.
+> Skrbi, da so datoteke v tem računalniku in v Google Drivu enake. Dejaven, ko kopira veliko datotek.
+
+= The Steam game store and library. It downloads and unpacks games in the background.
+> Trgovina in knjižnica iger Steam. Igre prenaša in razpakira v ozadju.
+
+= Draws the pages of Steam.
+> Izrisuje strani programa Steam.
+
+= The Epic game store and library.
+> Trgovina in knjižnica iger Epic.
+
+= Chat and voice calls.
+> Klepet in glasovni klici.
+
+= Chat and meetings.
+> Klepet in sestanki.
+
+= Chat for work.
+> Klepet za delo.
+
+= Plays music.
+> Predvaja glasbo.
+
+= Visual Studio Code, an editor for programmers. Its extensions can keep it busy.
+> Visual Studio Code, urejevalnik za programerje. Razširitve ga lahko močno zaposlijo.
+
+= Runs a program written in Java.
+> Poganja program, napisan v Javi.
+
+= Runs tools for apps made with Dart and Flutter.
+> Poganja orodja za aplikacije, narejene z Dartom in Flutterjem.
+
+= Runs tests of an app made with Flutter. It ends when they are done.
+> Izvaja teste aplikacije Flutter. Konča se, ko so opravljeni.
+
+= Connects Android phones for developers.
+> Povezuje telefone Android za razvijalce.
+
+= Runs containers for developers.
+> Poganja vsebnike za razvijalce.
+
+= The memory and processor of a virtual machine, such as Linux on Windows or Docker.
+> Pomnilnik in procesor navideznega računalnika, na primer Linuxa v sistemu Windows ali Dockerja.
+
+= The memory and processor of Linux on Windows.
+> Pomnilnik in procesor Linuxa v sistemu Windows.
+
+= Keeps versions of source code.
+> Hrani različice izvorne kode.
+
+= Keeps Microsoft Office up to date.
+> Skrbi za posodobitve programov Microsoft Office.
+
+= Waits for jobs from GitHub and runs them on this PC.
+> Čaka na opravila z GitHuba in jih izvaja v tem računalniku.
+
+= Shows this PC's screen on another device.
+> Prikazuje zaslon tega računalnika na drugi napravi.
+
+= Records or streams the screen.
+> Snema ali prenaša zaslon.
+
+= The new Outlook, for mail and calendar.
+> Novi Outlook za pošto in koledar.
+
+= Video meetings.
+> Videosestanki.
+
+= Chat and calls.
+> Klepet in klici.
+
+= Mail and calendar.
+> Pošta in koledar.
+
+= Plays video and music.
+> Predvaja video in glasbo.
+
+= Opens PDF files.
+> Odpira datoteke PDF.
+
+= Edits pictures. It uses a lot of memory by design.
+> Ureja slike. Po naravi porabi veliko pomnilnika.
+
+= Makes 3D pictures and films. Rendering uses everything the PC has.
+> Izdeluje slike in filme 3D. Upodabljanje porabi vse, kar računalnik ima.
+
+= Visual Studio, for programmers.
+> Visual Studio, za programerje.
+
+= The EA game store and library.
+> Trgovina in knjižnica iger EA.
+
+= The Battle.net game store and library.
+> Trgovina in knjižnica iger Battle.net.
+
+= The Ubisoft game store and library.
+> Trgovina in knjižnica iger Ubisoft.
+
+= Phone Link: connects your phone to this PC.
+> Povezava s telefonom: poveže telefon s tem računalnikom.
+
+= The widgets board in the taskbar.
+> Tabla s pripomočki v opravilni vrstici.
+
+= The Xbox Game Bar, opened with Windows+G.
+> Xbox Game Bar, ki se odpre z Windows+G.
+
+= Background services of the NVIDIA graphics driver.
+> Storitve v ozadju grafičnega gonilnika NVIDIA.
+
+= Part of the Realtek sound driver.
+> Del zvočnega gonilnika Realtek.
+
+= Runs short background work for Store apps.
+> Opravlja kratka dela v ozadju za programe iz trgovine.
+
+= Reads files so that search can find them.
+> Bere datoteke, da jih iskanje najde.
+
+= Looks for and downloads Windows updates.
+> Išče in prenaša posodobitve sistema Windows.
+
+= Has the name of a part of Windows, but doesn’t run from the Windows folder. If you don’t know it, check it with your antivirus.
+> Ima ime dela sistema Windows, a ne teče iz mape Windows. Če ga ne poznate, ga preverite s protivirusnim programom.
+
+= Your programs
+> Vaši programi
+
+= Most of it: {0}.
+> Največ: {0}.
+
+= Programs of Windows
+> Programi sistema Windows
+
+= The desktop, search, security and services.
+> Namizje, iskanje, varnost in storitve.
+
+= Compressed
+> Stisnjeno
+
+= What programs haven’t used for a while, packed smaller so that it doesn’t have to go to the disk.
+> Česar programi nekaj časa niso uporabili, stisnjeno, da ni treba na disk.
+
+= Windows itself and drivers
+> Windows in gonilniki
+
+= No list of programs shows this. If it keeps growing for days, a driver is probably at fault, and a restart gives it back.
+> Tega ne pokaže noben seznam programov. Če raste več dni, je najbrž kriv gonilnik, ponovni zagon pa ga vrne.
+
+= Shared
+> V skupni rabi
+
+= Used by several programs at once, by graphics, or waiting to be saved. Windows doesn’t count it as anyone’s.
+> Uporablja več programov hkrati ali grafika, ali pa čaka na shranjevanje. Windows tega ne pripiše nikomur.
+
+= Recent files, kept just in case
+> Nedavne datoteke, za vsak primer
+
+= Makes opening them again faster. Any program that needs this memory gets it at once.
+> Zato se znova odprejo hitreje. Program, ki ta pomnilnik potrebuje, ga dobi takoj.
+
+= Empty
+> Prazno
+
+= Free to use
+> Na voljo
+
+= Lists your files so that searching is fast. Searching is slower until it runs again.
+> Popisuje datoteke, da je iskanje hitro. Dokler znova ne teče, je iskanje počasnejše.
+
+= Loads programs you often use before you open them. They may open a little slower until it runs again.
+> Pogosto uporabljene programe naloži vnaprej. Dokler znova ne teče, se morda odprejo malo počasneje.
+
+= Sends usage data to Microsoft.
+> Pošilja podatke o uporabi Microsoftu.
+
+= Runs with admin rights, so TMN can’t ask it to close. Reopen TMN with admin rights to include it.
+> Teče s skrbniškimi pravicami, zato ga TMN ne more prositi, naj se zapre. Da ga vključite, znova odprite TMN s skrbniškimi pravicami.
+
+= Has unsaved changes.
+> Ima neshranjene spremembe.
+
+= Uses your microphone or camera right now.
+> Zdaj uporablja mikrofon ali kamero.
+
+= May be installing something.
+> Morda kaj namešča.
+
+= May be in the middle of a job, and closing it would cut that off.
+> Morda je sredi dela in zapiranje bi ga prekinilo.
+
+= Is busy with files right now.
+> Zdaj dela z datotekami.
+
+= From the same maker as {0}, which may need it.
+> Je istega izdelovalca kot {0}, ki ga morda potrebuje.
+
+= A game may need it to run or to save online.
+> Igra ga morda potrebuje za delovanje ali spletno shranjevanje.
+
+= Belongs to your hardware. Something like sound, lights or extra keys may stop without it.
+> Pripada vaši strojni opremi. Brez njega morda ne bodo delovali zvok, lučke ali dodatne tipke.
+
+= Keeps your files in sync. Some of them may only be online.
+> Usklajuje vaše datoteke. Nekatere so morda samo v spletu.
+
+= Keeps a backup of your files.
+> Skrbi za varnostno kopijo datotek.
+
+= Your internet connection may go through it.
+> Vaša internetna povezava morda teče skozenj.
+
+= Someone may be connected to this PC through it.
+> Prek njega je morda kdo povezan s tem računalnikom.
+
+= Helps you while you use other programs.
+> Pomaga vam med uporabo drugih programov.
+
+= Runs as a service. TMN can’t tell whether something needs it.
+> Teče kot storitev. TMN ne ve, ali jo kaj potrebuje.
+
+= TMN can’t get its tabs back. It only opens them again if its own settings say so.
+> TMN zavihkov ne more vrniti. Odprejo se znova samo, če je tako nastavljen brskalnik.
+
+= TMN can’t get its tabs back while TMN runs with admin rights.
+> TMN zavihkov ne more vrniti, dokler teče s skrbniškimi pravicami.
+
+= Looks for updates. That can wait.
+> Išče posodobitve. To lahko počaka.
+
+= TMN asks it to open your tabs again afterwards. Private windows and what you typed on a page are lost.
+> TMN ga prosi, naj zavihke pozneje znova odpre. Zasebna okna in to, kar ste vpisali na strani, se izgubijo.
+
+= It can ask you to save first.
+> Prej vas lahko vpraša, ali želite shraniti.
+
+= Runs in the background, without a window.
+> Teče v ozadju, brez okna.
+
+= Started {0}.
+> Zagnan {0}.
+
+= Was started by {0}.
+> Zagnal ga je {0}.
+
+= Is connected to {0} right now.
+> Zdaj je povezan z: {0}.
+
+= Was open again within a minute the last time, so closing it gained nothing.
+> Zadnjič je bil v minuti spet odprt, zato zapiranje ni prineslo nič.
+
+= Closing it gained almost nothing the last time.
+> Zapiranje zadnjič ni prineslo skoraj nič.
+
+= After {0}, {1}.
+> Potem ko {0}, {1}.
+
+= The PC can keep up again.
+> Računalnik spet dohaja.
+
+= Memory is still almost full.
+> Pomnilnik je še vedno skoraj poln.
+
+= The processor is still busy.
+> Procesor je še vedno zaposlen.
+
+= The disk is still busy.
+> Disk je še vedno zaposlen.
+
+= The graphics card is still busy.
+> Grafična kartica je še vedno zaposlena.
+
+= the processor went from {0} to {1}
+> je procesor prešel z {0} na {1}
+
+= the disk went from {0} to {1}
+> je disk prešel z {0} na {1}
+
+= memory in use went from {0} to {1}
+> je uporabljeni pomnilnik prešel z {0} na {1}
+
+= After {0} the PC is about as busy as before, but other programs now go first.
+> Potem ko {0}, je računalnik približno enako zaposlen kot prej, a drugi programi imajo zdaj prednost.
+
+= After {0} not much changed. Something else is slowing the PC down.
+> Potem ko {0}, se ni veliko spremenilo. Računalnik upočasnjuje nekaj drugega.
+
+= Started by {0}.
+> Zagnal ga je {0}.
+
+= Has unsaved changes
+> Ima neshranjene spremembe
+
+= {0} windows
+> Okna: {0}
+
+= The taskbar and folder windows close and come back.
+> Opravilna vrstica in okna map se zaprejo in vrnejo.
+
+= It has unsaved changes. End lets it ask you to save them.
+> Ima neshranjene spremembe. Gumb Končaj mu pusti, da vas vpraša, ali jih želite shraniti.
+
+= Ending it stops {0} separate things that run on it.
+> Konec ustavi več ločenih stvari, ki tečejo na njem: {0}
+
+= Ending it closes its window: {0}
+> Konec zapre njegovo okno: {0}
+
+= It has no window open.
+> Nima odprtega okna.
+
+= Ending it closes its window.
+> Konec zapre njegovo okno.
+
+= Ending it closes its {0} windows.
+> Konec zapre njegova okna: {0}
+
+= Windows refused to list processes (0x{0}).
+> Windows ni dal seznama procesov (0x{0}).
+
+= {0} or {1}
+> {0} ali {1}
+
+= Nothing was opened.
+> Nič se ni odprlo.
+
+= Windows couldn’t open it: {0}
+> Windows tega ni mogel odpreti: {0}
+
+= Ready {0} after you sign in. Before, it was still busy after five minutes.
+> Pripravljen {0} po prijavi. Prej je bil po petih minutah še zaposlen.
+
+= Still busy after five minutes. Before, it was ready after {0}.
+> Po petih minutah še zaposlen. Prej je bil pripravljen po {0}.
+
+= Ready {0} after you sign in, about as fast as before
+> Pripravljen {0} po prijavi, približno tako hitro kot prej
+
+= Ready {0} after you sign in, {1} sooner than before
+> Pripravljen {0} po prijavi, {1} prej kot zadnjič
+
+= Ready {0} after you sign in, {1} later than before
+> Pripravljen {0} po prijavi, {1} pozneje kot zadnjič
+
+= When you sign in
+> Ob prijavi
+
+= That app is no longer installed.
+> Ta program ni več nameščen.
+
+= Keeps your files the same here and online. Switched off, they stop syncing until you open it.
+> Skrbi, da so datoteke tukaj in v spletu enake. Če je izklopljen, se usklajevanje ustavi, dokler ga ne odprete.
+
+= Switched off, messages and calls don’t reach you here until you open it.
+> Če je izklopljen, vas sporočila in klici tukaj ne dosežejo, dokler ga ne odprete.
+
+= Opens the game store when you sign in. Switched off, you can still open it yourself, and your games stay.
+> Ob prijavi odpre trgovino z igrami. Če je izklopljen, ga lahko še vedno odprete sami, igre pa ostanejo.
+
+= Lets another device reach this PC. Switched off, that may not work any more.
+> Drugi napravi omogoča dostop do tega računalnika. Če je izklopljen, to morda ne bo več delovalo.
+
+= Keeps Microsoft Office up to date. Keep it on: without its service, Word, Excel and the others may not open.
+> Skrbi za posodobitve programov Microsoft Office. Pustite ga vklopljenega: brez njegove storitve se Word, Excel in drugi morda ne odprejo.
+
+= Shows the Windows Security icon beside the clock. The protection itself doesn’t need it.
+> Prikazuje ikono varnosti sistema Windows ob uri. Sama zaščita je ne potrebuje.
+
+= Opens part of Edge ahead of time, so its window appears faster. Edge works without it.
+> Del brskalnika Edge odpre vnaprej, da se okno prikaže hitreje. Edge deluje tudi brez tega.
+
+= Opens Chrome, or part of it, when you sign in. Chrome works without it.
+> Ob prijavi odpre Chrome ali njegov del. Chrome deluje tudi brez tega.
+
+= Opens Spotify when you sign in. Nothing is lost without it.
+> Ob prijavi odpre Spotify. Brez tega se nič ne izgubi.
+
+= Starts Docker when you sign in. Switched off, containers don’t run until you open it.
+> Ob prijavi zažene Docker. Če je izklopljen, vsebniki ne tečejo, dokler ga ne odprete.
+
+= It probably keeps a program up to date, also with security fixes, so it is usually worth keeping.
+> Najbrž posodablja program, tudi z varnostnimi popravki, zato ga je običajno vredno obdržati.
+
+= The list of versions can’t be read.
+> Seznama različic ni mogoče prebrati.
+
+= The download is incomplete.
+> Prenos ni popoln.
+
+= The download isn’t the file that was published.
+> Prenos ni datoteka, ki je bila objavljena.
+
+= The download is a different program or version.
+> Prenos je drug program ali druga različica.
+
+= The download page sent TMN to an address that isn’t secure.
+> Stran za prenos je TMN poslala na naslov, ki ni varen.
+
+= The download is bigger than it should be.
+> Prenos je večji, kot bi moral biti.
+
+= {0} s ago
+> pred {0} s
+
+= {0} min ago
+> pred {0} min
+
+= {0} has unsaved work, but it can’t save now. It may still recover.
+> {0} ima neshranjeno delo, a zdaj ne more shraniti. Morda si še opomore.
+
+= End without saving
+> Končaj brez shranjevanja
+
+= Windows didn’t let TMN close all of it
+> Windows ni dovolil, da TMN zapre vse
+
+= Only an admin may end {0}, so Windows has to ask you first.
+> {0} lahko konča samo skrbnik, zato vas mora Windows prej vprašati.
+
+= End as admin
+> Končaj kot skrbnik
+
+= {0} can’t be ended right now. Windows or a driver is holding on to it. Restarting the PC clears it.
+> Programa {0} zdaj ni mogoče končati. Zadržuje ga Windows ali gonilnik. Ponovni zagon računalnika to reši.
+
+= Windows needs a part of {0}, so that part was left running.
+> Windows potrebuje del programa {0}, zato ta del še teče.
+
+= restarting {0}
+> se je program {0} znova zagnal
+
+= ending {0}
+> se je program {0} končal
+
+= Windows Explorer is restarting. The taskbar comes back in a moment.
+> Raziskovalec se znova zaganja. Opravilna vrstica se takoj vrne.
+
+= Ended {0}. {1} closed, {2} freed.
+> Končano: {0}. Zaprto: {1}, sproščeno: {2}.
+
+= Ended {0}. {1} freed.
+> Končano: {0}. Sproščeno: {1}.
+
+= Open again
+> Znova odpri
+
+= Closing
+> Se zapira
+
+= Waiting for you
+> Čaka na vas
+
+= {0} is asking you something, probably about unsaved work.
+> {0} vas nekaj sprašuje, najbrž o neshranjenem delu.
+
+= {0} is still open. It may be asking you to save something.
+> {0} je še odprt. Morda vas prosi, da kaj shranite.
+
+= Show window
+> Pokaži okno
+
+= You kept it open
+> Pustili ste ga odprtega
+
+= Ended {0}.
+> Končano: {0}.
+
+= Nothing was ended.
+> Nič ni bilo končano.
+
+= Not all of {0} could be ended, even with admin rights. Security software protects itself like that.
+> Vsega v programu {0} ni bilo mogoče končati, niti s skrbniškimi pravicami. Tako se varuje varnostna programska oprema.
+
+= The admin part of TMN didn’t work, so {0} may still be running.
+> Skrbniški del programa TMN ni deloval, zato {0} morda še teče.
+
+= {0} programs
+> Programi: {0}
+
+= Windows hasn’t brought Explorer back.
+> Windows ni znova zagnal Raziskovalca.
+
+= Start Explorer
+> Zaženi Raziskovalca
+
+= ended {0}
+> končan ob {0}
+
+= Opening {0} again.
+> {0} se znova odpira.
+
+= {0} is not responding.
+> {0} se ne odziva.
+
+= End it
+> Končaj ga
+
+= The Windows desktop and taskbar aren’t running.
+> Namizje in opravilna vrstica sistema Windows ne tečeta.
+
+= TMN has admin rights, so they might get them too. Signing out and in again avoids that.
+> TMN ima skrbniške pravice, zato bi jih morda dobila tudi onadva. Če se odjavite in znova prijavite, se temu izognete.
+
+= Start them
+> Zaženi ju
+
+= Open {0} with admin rights
+> Odpri {0} s skrbniškimi pravicami
+
+= Open {0}
+> Odpri {0}
+
+= TMN couldn’t open {0} again. Start it the way you usually do.
+> TMN programa {0} ni mogel znova odpreti. Zaženite ga, kot ga običajno.
+
+= {0} couldn’t be ended, so it was not restarted.
+> Programa {0} ni bilo mogoče končati, zato ni bil znova zagnan.
+
+= Restarting {0}.
+> {0} se znova zaganja.
+
+= Windows didn’t allow that for {0}.
+> Windows tega ni dovolil za {0}.
+
+= If {0} stays asleep, Windows paused it because it is out of sight. Open it and it wakes up.
+> Če {0} še spi, ga je Windows ustavil, ker ni viden. Odprite ga in se zbudi.
+
+= {0} is frozen. Its windows won’t react until you resume it.
+> {0} je zamrznjen. Njegova okna se ne odzivajo, dokler ga ne nadaljujete.
+
+= Resume
+> Nadaljuj
+
+= High
+> Visoka
+
+= Normal
+> Običajna
+
+= Low
+> Nizka
+
+= Realtime
+> Realni čas
+
+= Above normal
+> Nad običajno
+
+= Below normal
+> Pod običajno
+
+= Unknown
+> Neznana
+
+= Everything that runs on {0}
+> Vse, kar teče na programu {0}
+
+= {0} runs with admin rights, at least partly. TMN needs them too to change that.
+> {0} vsaj delno teče s skrbniškimi pravicami. Za to spremembo jih potrebuje tudi TMN.
+
+= Reopen as admin
+> Znova odpri kot skrbnik
+
+= {0} has its normal priority.
+> {0} ima običajno prednost.
+
+= {0} now only gets the processor time other programs leave over.
+> {0} zdaj dobi samo čas procesorja, ki ga drugi programi pustijo.
+
+= {0} now goes before other programs. If the PC feels slow, set it back.
+> {0} ima zdaj prednost pred drugimi programi. Če se računalnik zdi počasen, to vrnite nazaj.
+
+= Back to normal
+> Nazaj na običajno
+
+= One process of {0}: {1}. Uses {2} and has run for {3}.
+> En proces programa {0}: {1}. Porabi {2}, teče že {3}.
+
+= Started with:
+> Zagnan z:
+
+= End anyway?
+> Vseeno končaj?
+
+= End this process
+> Končaj ta proces
+
+= {0} programs chosen
+> Izbrani programi: {0}
+
+= Close all {0} normally
+> Običajno zapri vse ({0})
+
+= End all {0}
+> Končaj vse ({0})
+
+= Together they use {0} of memory.
+> Skupaj porabijo {0} pomnilnika.
+
+= Some have unsaved work or belong to Windows. End them anyway?
+> Nekateri imajo neshranjeno delo ali pripadajo sistemu Windows. Jih vseeno končam?
+
+= Yes, end all
+> Da, končaj vse
+
+= Publisher unknown
+> Izdelovalec neznan
+
+= A window says it has unsaved changes: {0}
+> Okno pravi, da ima neshranjene spremembe: {0}
+
+= TMN restarts it instead of ending it.
+> TMN ga znova zažene, namesto da bi ga končal.
+
+= Freeze
+> Zamrzni
+
+= Since Windows started
+> Od zagona sistema Windows
+
+= {0}, since {1}
+> {0}, od {1}
+
+= Priority: {0}
+> Prednost: {0}
+
+= Restart
+> Znova zaženi
+
+= End
+> Končaj
+
+= Priority
+> Prednost
+
+= Copy command line
+> Kopiraj ukazno vrstico
+
+= Copy process number
+> Kopiraj številko procesa
+
+= Optimize for these…
+> Optimiziraj za te…
+
+= Optimize for this…
+> Optimiziraj za ta program…
+
+= Close normally
+> Običajno zapri
+
+= Back to full speed
+> Nazaj na polno hitrost
+
+= Slow down
+> Upočasni
+
+= Hide processes
+> Skrij procese
+
+= Show processes
+> Pokaži procese
+
+= Show in folder
+> Pokaži v mapi
+
+= Copy location
+> Kopiraj mesto
+
+= Search the web
+> Išči v spletu
+
+= TMN speaks the new language the next time you open it.
+> TMN bo novi jezik govoril, ko ga naslednjič odprete.
+
+= Ctrl+Shift+Esc now opens TMN.
+> Ctrl+Shift+Esc zdaj odpre TMN.
+
+= Ctrl+Shift+Esc opens Windows Task Manager again.
+> Ctrl+Shift+Esc spet odpre Upravitelja opravil.
+
+= Another program already replaces Windows Task Manager. Switch it off there first.
+> Upravitelja opravil že nadomešča drug program. Najprej to izklopite tam.
+
+= Nothing was changed.
+> Nič ni bilo spremenjeno.
+
+= Ctrl+Shift+Esc now opens TMN {0}.
+> Ctrl+Shift+Esc zdaj odpre TMN {0}.
+
+= The older copy couldn’t be replaced.
+> Starejše kopije ni bilo mogoče zamenjati.
+
+= process|processes
+> proces|procesa|procesi|procesov
+
+= thread|threads
+> nit|niti|niti|niti
+
+= {0} was frozen and is closed.
+> Program {0} se ni odzival in je zaprt.
+
+= Nothing else is frozen.
+> Vse drugo se odziva.
+
+= {0} still isn’t responding.
+> {0} se še vedno ne odziva.
+
+= “{0}” isn’t saved.
+> »{0}« ni shranjeno.
+
+= {0} has unsaved work
+> {0} ima neshranjeno delo
+
+= {0} wants to ask you something
+> {0} vas želi nekaj vprašati
+
+= It isn’t responding, so it can’t save now. It may still recover.
+> Ne odziva se, zato zdaj ne more shraniti. Morda si še opomore.
+
+= It was asked to close, and it is still open.
+> Prejel je prošnjo, naj se zapre, in je še odprt.
+
+= It is probably waiting for you to save. Answer it in its window.
+> Najbrž čaka, da shranite. Odgovorite mu v njegovem oknu.
+
+= Taking a first look…
+> Prvi pogled…
+
+= That helped
+> To je pomagalo
+
+= Here is what changed
+> To se je spremenilo
+
+= {0} wasn’t the only cause
+> {0} ni bil edini vzrok
+
+= {0} is closed
+> {0} je zaprt
+
+= Checking whether that helped…
+> Preverjam, ali je to pomagalo…
+
+= Now {0} takes the most. {1}
+> Zdaj porabi največ {0}. {1}
+
+= End {0}
+> Končaj {0}
+
+= {0} is slowing this PC down
+> {0} upočasnjuje računalnik
+
+= It takes {0} of memory, and there is almost none left.
+> Porabi {0} pomnilnika, prostega pa skoraj ni več.
+
+= It keeps the disk busy with {0}, so opening programs and files takes longer.
+> Disk obremenjuje z {0}, zato odpiranje programov in datotek traja dlje.
+
+= It takes {0} of the processor, so everything else has to wait.
+> Porabi {0} procesorja, zato mora vse drugo čakati.
+
+= No single program is behind it.
+> Vzrok ni en sam program.
+
+= {0} is held back
+> {0} je zadržan
+
+= It stays open and only gets what the other programs leave over.
+> Ostane odprt in dobi samo, kar drugi programi pustijo.
+
+= It can’t ask you to save now. It may still recover.
+> Zdaj vas ne more vprašati, ali želite shraniti. Morda si še opomore.
+
+= Close normally lets it ask you to save first.
+> Z »Običajno zapri« vas lahko prej vpraša, ali želite shraniti.
+
+= Its window says “{0}”.
+> V njegovem oknu piše »{0}«.
+
+= If that is your work, slow it down. It keeps going.
+> Če je to vaše delo, ga upočasnite. Teče naprej.
+
+= If you are working in it, slow it down. It keeps going.
+> Če delate v njem, ga upočasnite. Teče naprej.
+
+= TMN can’t tell what it is doing. It may be working for you, so try Slow down first. It keeps going.
+> TMN ne ve, kaj počne. Morda dela za vas, zato najprej poskusite Upočasni. Teče naprej.
+
+= TMN can’t tell what it is doing.
+> TMN ne ve, kaj počne.
+
+= Chosen
+> Izbrano
+
+= Not chosen
+> Ni izbrano
+
+= , {0} processor
+> , {0} procesorja
+
+= Service, needs admin rights
+> Storitev, potrebuje skrbniške pravice
+
+= Its service needs admin rights
+> Njegova storitev potrebuje skrbniške pravice
+
+= On closes it. {0}. {1}
+> Vklop ga zapre. {0}. {1}
+
+= Will be closed
+> Se zapre
+
+= Stays open
+> Ostane odprt
+
+= Not everything is back yet
+> Ni še vse nazaj
+
+= Optimized for {0}
+> Optimizirano za {0}
+
+= Try again
+> Poskusi znova
+
+= Bring everything back
+> Vrni vse nazaj
+
+= Leave it like this
+> Pusti tako
+
+= Leave them closed
+> Pusti jih zaprte
+
+= Bring everything back by itself when {0} closes
+> Vrni vse nazaj samo, ko se {0} zapre
+
+= Bring everything back by itself when they have all closed
+> Vrni vse nazaj samo, ko se vsi zaprejo
+
+= Open the program first. Then it can be chosen here.
+> Najprej odprite program. Potem ga lahko tukaj izberete.
+
+= Choose at least one program to see what would be closed.
+> Izberite vsaj en program, da vidite, kaj bi se zaprlo.
+
+= {0} and {1} of the processor
+> {0} in {1} procesorja
+
+= Nothing to close
+> Ni ničesar za zapreti
+
+= Closing {0} frees {1}
+> Zapre se {0}, sprosti se {1}
+
+= Stopping {0} frees {1}
+> Ustavi se {0}, sprosti se {1}
+
+= Closing {0} and stopping {1} frees {2}
+> Zapre se {0}, ustavi se {1}, sprosti se {2}
+
+= Switch something on below to close it.
+> Spodaj kaj vklopite, da se zapre.
+
+= Programs are asked to close, so they can save or ask you first. You can bring everything back with one press.
+> Programi dobijo prošnjo, naj se zaprejo, zato lahko shranijo ali vas prej vprašajo. Vse lahko vrnete z enim pritiskom.
+
+= Windows asks for admin rights for the services. If you say no, only the programs are closed.
+> Windows za storitve vpraša za skrbniške pravice. Če zavrnete, se zaprejo samo programi.
+
+= Optimize for {0}
+> Optimiziraj za {0}
+
+= Optimize now
+> Optimiziraj zdaj
+
+= TMN is already optimized for {0}. Bring everything back first, then choose again.
+> TMN je že optimiziran za {0}. Najprej vrnite vse nazaj, potem izberite znova.
+
+= optimizing for {0}
+> je TMN naredil prostor za {0}
+
+= Closed {0}.
+> Zaprto: {0}.
+
+= Nothing was closed.
+> Nič ni bilo zaprto.
+
+= {0} is still open and may be asking you something.
+> {0} je še odprt in vas morda kaj sprašuje.
+
+= {0} programs are still open and may be asking you something.
+> Še odprti programi, ki vas morda kaj sprašujejo: {0}.
+
+= {0} stays open: {1}.
+> {0} ostane odprt: {1}.
+
+= The services keep running.
+> Storitve tečejo naprej.
+
+= {0} couldn’t be stopped.
+> Ni bilo mogoče ustaviti: {0}.
+
+= Still open, waiting for you
+> Še odprt, čaka na vas
+
+= Was open again within a minute
+> V minuti je bil spet odprt
+
+= TMN won’t suggest it next time
+> TMN ga naslednjič ne bo predlagal
+
+= Running again
+> Spet teče
+
+= Closed
+> Zaprt
+
+= Service, Windows started it again. TMN won’t suggest it next time
+> Storitev, Windows jo je znova zagnal. TMN je naslednjič ne bo predlagal
+
+= Service, stopped
+> Storitev, ustavljena
+
+= {0} still stopped. Trying again asks for admin rights. They also start again when you restart the PC.
+> {0}. Nov poskus vpraša za skrbniške pravice. Storitve se zaženejo tudi ob ponovnem zagonu računalnika.
+
+= These couldn’t be opened. Start them the way you usually do.
+> Teh ni bilo mogoče odpreti. Zaženite jih, kot jih običajno.
+
+= Closed {0}, at {2}.
+> Zaprto: {0}, ob {2}.
+
+= No program closed and stopped {1}, at {2}.
+> Zaprt ni bil noben program. Ustavljeno: {1}, ob {2}.
+
+= Closed {0} and stopped {1}, at {2}.
+> Zaprto: {0}, ustavljeno: {1}, ob {2}.
+
+= Services also come back when you restart the PC.
+> Storitve se vrnejo tudi, ko znova zaženete računalnik.
+
+= It started by itself, from your setup {0}.
+> Začelo se je samo, iz vaše shranjene izbire {0}.
+
+= Everything is back.
+> Vse je spet nazaj.
+
+= They stay closed.
+> Ostanejo zaprti.
+
+= TMN couldn’t open {0}.
+> TMN programa {0} ni mogel odpreti.
+
+= {0} still stopped.
+> {0}.
+
+= Start now
+> Zaženi zdaj
+
+= TMN can open again what it closed. Click here.
+> TMN lahko znova odpre, kar je zaprl. Kliknite tukaj.
+
+= TMN closed programs before the restart
+> TMN je pred ponovnim zagonom zaprl programe
+
+= {0} has closed
+> {0} se je zaprl
+
+= {0} have closed
+> {0} so se zaprli
+
+= program|programs
+> program|programa|programi|programov
+
+= service|services
+> storitev|storitvi|storitve|storitev
+
+= service is|services are
+> storitev je še ustavljena|storitvi sta še ustavljeni|storitve so še ustavljene|storitev je še ustavljenih
+
+= Nothing yet. TMN writes down every minute from now on.
+> Še nič. TMN od zdaj zapiše vsako minuto.
+
+= TMN wasn’t watching on this day.
+> TMN ta dan ni spremljal.
+
+= {0} at {1}
+> {0} ob {1}
+
+= TMN wasn’t watching at that moment.
+> TMN takrat ni spremljal.
+
+= Processor {0}%, memory {1}%, graphics {2}%, disk {3}%, network {4}.
+> Procesor {0} %, pomnilnik {1} %, grafika {2} %, disk {3} %, omrežje {4}.
+
+= Show fewer
+> Pokaži manj
+
+= Show all {0}
+> Pokaži vse ({0})
+
+= {0} used next to nothing and had no window.
+> {0} ni porabil skoraj nič in ni imel okna.
+
+= {0} of {1} is in use. The rest can be used at once.
+> V uporabi: {0} od {1}. Preostanek je takoj na voljo.
+
+= more program|more programs
+> dodaten program|dodatna programa|dodatni programi|dodatnih programov
+
+= Starts by itself
+> Začne se samo
+
+= Only when you choose it
+> Samo, ko jo izberete
+
+= Switch it on to start it when {0} opens.
+> Vklopite, da se začne, ko se odpre {0}.
+
+= When {0} opens. When it closes, everything comes back.
+> Ko se odpre {0}. Ko se zapre, se vse vrne.
+
+= When {0} opens. When all of them have closed, everything comes back.
+> Ko se odpre {0}. Ko se vsi zaprejo, se vse vrne.
+
+= Choose: {0}
+> Izberi: {0}
+
+= Remove: {0}
+> Odstrani: {0}
+
+= This works while TMN runs. After a restart of the PC, TMN has to be opened first.
+> To deluje, dokler TMN teče. Po ponovnem zagonu računalnika je treba TMN najprej odpreti.
+
+= This works while TMN is open or minimized, not after you close it.
+> To deluje, dokler je TMN odprt ali pomanjšan, ne pa, ko ga zaprete.
+
+= Start TMN with Windows
+> Zaženi TMN skupaj z Windows
+
+= Keep TMN running after I close it
+> Naj TMN teče, ko ga zaprem
+
+= Open {0} first. Then TMN can see what isn’t needed.
+> Najprej odprite {0}. Potem TMN vidi, česa ne potrebujete.
+
+= Removed the setup {0}.
+> Odstranjena shranjena izbira {0}.
+
+= Undo
+> Razveljavi
+
+= Replaced the setup {0}.
+> Zamenjana shranjena izbira {0}.
+
+= Saved {0}.
+> Shranjeno: {0}.
+
+= Switch it on at the top to start it by itself.
+> Vklopite jo na vrhu, da se začne sama.
+
+= {0} opened
+> {0} se je odprl
+
+= TMN closes {0}, which uses {1} of memory. Everything comes back afterwards.
+> TMN zapre {0}, kar porabi {1} pomnilnika. Potem se vse vrne.
+
+= TMN closes {0}, which use {1} of memory. Everything comes back afterwards.
+> TMN zapre {0}, kar porabi {1} pomnilnika. Potem se vse vrne.
+
+= {0}, {1} and {2} others
+> {0}, {1} in še {2}
+
+= That gained almost nothing
+> To ni prineslo skoraj nič
+
+= Freed {0} of memory and {1} of the processor
+> Sproščeno: {0} pomnilnika in {1} procesorja
+
+= Freed {0} of memory
+> Sproščeno: {0} pomnilnika
+
+= Not now
+> Ne zdaj
+
+= Close them now ({0})
+> Zapri jih zdaj ({0})
+
+= Close them now
+> Zapri jih zdaj
+
+= The processor has been very busy for {0} now
+> Procesor je zelo zaposlen že {0}
+
+= The processor was very busy for {0}
+> Procesor je bil zelo zaposlen {0}
+
+= {0} in use on average
+> Povprečno v uporabi: {0}
+
+= Memory has been almost full for {0} now
+> Pomnilnik je skoraj poln že {0}
+
+= Memory was almost full for {0}
+> Pomnilnik je bil skoraj poln {0}
+
+= The disk has been very busy for {0} now
+> Disk je zelo zaposlen že {0}
+
+= The disk was very busy for {0}
+> Disk je bil zelo zaposlen {0}
+
+= {0} on average
+> Povprečno {0}
+
+= The graphics card has been very busy for {0} now
+> Grafična kartica je zelo zaposlena že {0}
+
+= The graphics card was very busy for {0}
+> Grafična kartica je bila zelo zaposlena {0}
+
+= {0} in use on average. Normal in games and video
+> Povprečno v uporabi: {0}. Pri igrah in videu običajno
+
+= {0} has not been responding for {1} now
+> {0} se ne odziva že {1}
+
+= {0} was not responding for {1}
+> {0} se ni odzival {1}
+
+= No single program stood out. It was shared by many, or by ones that closed too quickly to be seen.
+> Noben program ni izstopal. Porabo si jih je delilo več ali pa so se zaprli prehitro, da bi jih bilo videti.
+
+= {0} of the processor
+> {0} procesorja
+
+= {0} of memory
+> {0} pomnilnika
+
+= {0} read and written
+> Prebrano in zapisano: {0}
+
+= {0} of the graphics card
+> {0} grafične kartice
+
+= Its window didn’t react
+> Njegovo okno se ni odzivalo
+
+= Nothing slowed this PC down
+> Nič ni upočasnilo računalnika
+
+= {0} in 7 days
+> {0} v 7 dneh
+
+= Nothing has slowed this PC down since TMN began watching at {0}.
+> Odkar TMN spremlja (od {0}), računalnika ni upočasnilo nič.
+
+= Nothing has slowed this PC down since TMN began watching on {0} at {1}.
+> Odkar TMN spremlja ({0} ob {1}), računalnika ni upočasnilo nič.
+
+= Show only the last {0}
+> Pokaži samo zadnjih {0}
+
+= With the programs that were behind them.
+> S programi, ki so bili vzrok.
+
+= TMN keeps watching after you close its window.
+> TMN spremlja naprej, tudi ko zaprete okno.
+
+= TMN only sees what happens while it is open or minimized.
+> TMN vidi samo, kar se zgodi, medtem ko je odprt ali pomanjšan.
+
+= The list stays on this PC.
+> Seznam ostane v tem računalniku.
+
+= Behind {0} of {1} slowdowns, not counting graphics
+> Vzrok za {0} od {1} upočasnitev, brez grafike
+
+= Behind {0} of {1} slowdowns
+> Vzrok za {0} od {1} upočasnitev
+
+= Today
+> Danes
+
+= Yesterday
+> Včeraj
+
+= {0} in 24 hours
+> {0} v 24 urah
+
+= slowdown|slowdowns
+> upočasnitev|upočasnitvi|upočasnitve|upočasnitev
+
+= Slowed down now
+> Zdaj upočasnjen
+
+= Not running now
+> Zdaj ne teče
+
+= Full speed
+> Polna hitrost
+
+= Stop slowing
+> Ne upočasnjuj več
+
+= Every time it runs: {0}
+> Vsakič, ko teče: {0}
+
+= at most {0}% of the processor, and only when other programs don’t need it
+> največ {0} % procesorja in samo, ko ga drugi programi ne potrebujejo
+
+= the processor only when other programs don’t need it
+> procesor samo, ko ga drugi programi ne potrebujejo
+
+= slowing down {0}
+> je TMN upočasnil program {0}
+
+= Windows didn’t let TMN slow down {0}.
+> Windows ni dovolil, da TMN upočasni {0}.
+
+= Windows let TMN slow down only a part of {0}.
+> Windows je dovolil, da TMN upočasni samo del programa {0}.
+
+= The rest needs admin rights.
+> Preostanek potrebuje skrbniške pravice.
+
+= {0} now gets {1}. It stays open and keeps its memory.
+> {0} zdaj dobi {1}. Ostane odprt in obdrži svoj pomnilnik.
+
+= {0} runs at full speed again.
+> {0} spet teče s polno hitrostjo.
+
+= Windows didn’t let TMN put {0} back to full speed. It is when you open it again.
+> Windows ni dovolil, da TMN programu {0} vrne polno hitrost. Dobi jo, ko ga znova odprete.
+
+= A part of {0} needs admin rights to get back to full speed.
+> Del programa {0} za polno hitrost potrebuje skrbniške pravice.
+
+= They stay open, but get {0}.
+> Ostanejo odprti, a dobijo {0}.
+
+= TMN has to be running to slow them down when they start.
+> TMN mora teči, da jih ob zagonu upočasni.
+
+= Gives it back what it had before.
+> Vrne mu, kar je imel prej.
+
+= Gives it {0}. It stays open.
+> Dobi {0}. Ostane odprt.
+
+= It gets {0}.
+> Dobi {0}.
+
+= A part of it needs admin rights and still runs at full speed.
+> Del potrebuje skrbniške pravice in še teče s polno hitrostjo.
+
+= TMN has to be running to slow it down when it starts.
+> TMN mora teči, da ga ob zagonu upočasni.
+
+= Windows couldn’t open its settings.
+> Windows ni mogel odpreti svojih nastavitev.
+
+= Show
+> Pokaži
+
+= Startup news
+> Novo pri zagonu
+
+= In {0} ways. The Startup page lists them.
+> Na več načinov: {0}. Našteti so na strani Zagon.
+
+= {0} now starts by itself.
+> {0} se zdaj zažene sam.
+
+= {0} more programs now start by themselves.
+> Novi programi, ki se zdaj zaženejo sami: {0}.
+
+= The list of startup programs couldn’t be read.
+> Seznama programov ob zagonu ni bilo mogoče prebrati.
+
+= Your hardware’s own helpers and drivers
+> Pomočniki in gonilniki vaše strojne opreme
+
+= Windows didn’t give its list of scheduled tasks, so those are missing here.
+> Windows ni dal seznama načrtovanih opravil, zato tukaj manjkajo.
+
+= TMN is measuring this sign-in. The result shows here a few minutes after you signed in.
+> TMN meri to prijavo. Rezultat se prikaže tukaj nekaj minut po prijavi.
+
+= TMN will measure your next sign-in. Restart the PC when it suits you, then open this page about five minutes later. What you open yourself before that can count too.
+> TMN bo izmeril vašo naslednjo prijavo. Računalnik znova zaženite, ko vam ustreza, in to stran odprite približno pet minut pozneje. Šteje lahko tudi, kar pred tem odprete sami.
+
+= How much each of these slows down startup isn’t known yet. TMN can measure it the next time you sign in.
+> Koliko vsak od teh upočasni zagon, še ni znano. TMN lahko to izmeri ob naslednji prijavi.
+
+= This PC was busy for {0} after you signed in.
+> Računalnik je bil po prijavi zaposlen {0}.
+
+= This PC was still busy five minutes after you signed in.
+> Računalnik je bil pet minut po prijavi še zaposlen.
+
+= Measured when you signed in on {0} at {1}. Together these used {2} of processor time and read or wrote {3}.
+> Izmerjeno ob prijavi {0} ob {1}. Skupaj so porabili {2} časa procesorja ter prebrali ali zapisali {3}.
+
+= Don’t measure
+> Ne meri
+
+= Measure next sign-in
+> Izmeri naslednjo prijavo
+
+= Measure again
+> Izmeri znova
+
+= Switched off since then: {0}.
+> Od takrat izklopljeno: {0}.
+
+= Measure again to see what that saved.
+> Izmerite znova, da vidite, koliko ste prihranili.
+
+= {0} slows startup and can be opened when you need it. That took {1} of processor time.
+> {0} upočasni zagon in ga lahko odprete, ko ga potrebujete. Porabil je {1} časa procesorja.
+
+= {0} slow startup and can be opened when you need them. Together they took {1} of processor time.
+> {0} upočasnijo zagon in jih lahko odprete, ko jih potrebujete. Skupaj so porabili {1} časa procesorja.
+
+= TMN can’t tell whether you need it right after signing in, so that is up to you.
+> TMN ne ve, ali ga potrebujete takoj po prijavi, zato je odločitev vaša.
+
+= TMN can’t tell whether you need them right after signing in, so that is up to you.
+> TMN ne ve, ali jih potrebujete takoj po prijavi, zato je odločitev vaša.
+
+= No program that starts by itself slows startup much. There is little to win here.
+> Noben program, ki se zažene sam, zagona ne upočasni veliko. Pridobiti je malo.
+
+= {0} slows your sign-in the most
+> Prijavo najbolj upočasni {0}
+
+= {0} slow your sign-in the most
+> Prijavo najbolj upočasnita {0}
+
+= Nothing slows your sign-in much
+> Nič ne upočasni prijave veliko
+
+= What starts by itself
+> Kaj se zažene samo
+
+= Switch it off
+> Izklopi ga
+
+= Switch off these {0}
+> Izklopi vse ({0})
+
+= {0} won’t start by itself any more.
+> {0} se ne bo več zagnal sam.
+
+= {0} won’t start by themselves any more.
+> {0} se ne bodo več zagnali sami.
+
+= Windows didn’t allow that.
+> Windows tega ni dovolil.
+
+= Only {0} of {1} ways {2} starts could be changed.
+> Spremeniti je bilo mogoče samo {0} od {1} načinov, kako se zažene {2}.
+
+= {0} will start by itself again.
+> {0} se bo spet zagnal sam.
+
+= Windows didn’t allow changing {0}.
+> Windows ni dovolil spremembe za {0}.
+
+= TMN is now version {0}.
+> TMN je zdaj različica {0}.
+
+= This is the newest version.
+> To je najnovejša različica.
+
+= Couldn’t reach the download page.
+> Strani za prenos ni bilo mogoče doseči.
+
+= TMN {0} is out. {1}
+> Na voljo je TMN {0}. {1}
+
+= Update
+> Posodobi
+
+= running with admin rights
+> teče s skrbniškimi pravicami
+
+= Update to {0}
+> Posodobi na {0}
+
+= Check for updates
+> Preveri posodobitve
+
+= Installed with winget, which also updates it.
+> Nameščeno z orodjem winget, ki ga tudi posodablja.
+
+= Settings, a new version is out
+> Nastavitve, na voljo je nova različica
+
+= Settings
+> Nastavitve
+
+= {0} doesn’t open on this PC, so this version stays.
+> {0} se v tem računalniku ne odpre, zato ostane ta različica.
+
+= TMN is still closing {0}. Update when that is done.
+> TMN še zapira {0}. Posodobite, ko konča.
+
+= TMN isn’t allowed to change files in its own folder. Download {0} and open it instead.
+> TMN ne sme spreminjati datotek v svoji mapi. Prenesite {0} in odprite to datoteko.
+
+= Open the page
+> Odpri stran
+
+= That version was taken back. This is the newest one.
+> Ta različica je bila umaknjena. Ta je najnovejša.
+
+= Getting {0}…
+> Prenašam {0}…
+
+= The update didn’t finish. TMN keeps working as it is.
+> Posodobitev se ni dokončala. TMN deluje naprej, kot je.
+
+= {0} is in place but didn’t open. Don’t close this window before it does.
+> {0} je nameščena, a se ni odprla. Tega okna ne zaprite, dokler se ne odpre.
+
+= The update went wrong and couldn’t be taken back. Download TMN again before you close this window.
+> Posodobitev ni uspela in je ni bilo mogoče razveljaviti. Znova prenesite TMN, preden zaprete to okno.
+
+= {0} Nothing was changed.
+> {0} Nič ni bilo spremenjeno.
+
+= The download didn’t work. Nothing was changed.
+> Prenos ni uspel. Nič ni bilo spremenjeno.
+
+= The new version couldn’t be put in place: {0}
+> Nove različice ni bilo mogoče namestiti: {0}
+
+= Apps
+> Programi z okni
+
+= In the background
+> V ozadju
+
+= Windows
+> Windows
+
+= Processor
+> Procesor
+
+= Memory
+> Pomnilnik
+
+= Disk
+> Disk
+
+= Download
+> Prenos
+
+= Upload
+> Pošiljanje
+
+= Restore
+> Obnovi
+
+= Maximize
+> Povečaj
+
+= TMN is still ready
+> TMN je še pripravljen
+
+= Press Ctrl+Alt+Esc to open it.
+> Odprete ga s Ctrl+Alt+Esc.
+
+= Click its icon to open it.
+> Odprete ga s klikom na ikono.
+
+= Open TMN
+> Odpri TMN
+
+= Quit
+> Izhod
+
+= {0} started again by itself. Another program or a Windows service is restarting it.
+> {0} se je znova zagnal sam. Znova ga zaganja drug program ali storitev sistema Windows.
+
+= Ctrl+Shift+Esc still opens the older TMN {0}.
+> Ctrl+Shift+Esc še odpre starejši TMN {0}.
+
+= Update it
+> Posodobi ga
+
+= Nothing running matches “{0}”.
+> Nič, kar teče, ne ustreza »{0}«.
+
+= Name
+> Ime
+
+= Read/write
+> Branje/pisanje
+
+= Sort by {0}, current
+> Razvrsti: {0}, trenutno
+
+= Sort by {0}
+> Razvrsti: {0}
+
+= name
+> ime
+
+= processor use
+> raba procesorja
+
+= memory
+> pomnilnik
+
+= graphics use
+> raba grafike
+
+= network use
+> raba omrežja
+
+= reading and writing
+> branje in pisanje
+
+= Sorted by {0} at {1}. Nothing moves until you sort again.
+> Razvrščeno ob {1}: {0}. Nič se ne premakne, dokler znova ne razvrstite.
+
+= {0} closed
+> Zaprto: {0}
+
+= Holding still while you point. {0} will update when you move away.
+> Med kazanjem vse miruje. Ko se umaknete, se posodobi: {0}.
+
+= None
+> Nič
+
+= {0} processes
+> Procesi: {0}
+
+= {0} of {1}
+> {0} od {1}
+
+= No graphics counters here
+> Tukaj ni števcev grafike
+
+= {0} in total
+> Skupaj {0}
+
+= {0} upload
+> Pošiljanje {0}
+
+= Everything this PC sends
+> Vse, kar ta računalnik pošlje
+
+= Everything this PC receives
+> Vse, kar ta računalnik prejme
+
+= {0} sends and receives the most, {1}
+> {0} pošlje in prejme največ, {1}
+
+= {0} download, {1} upload
+> Prenos {0}, pošiljanje {1}
+
+= Core {0}: {1}
+> Jedro {0}: {1}
+
+= {0}, {1} and {2}. This PC has been on for {3}.\nWindows has promised {4} of memory to programs, out of {5} it could. It keeps {6} of recent files in memory and gives that back when needed.
+> {0}, {1} in {2}. Računalnik je vklopljen {3}.\nWindows je programom obljubil {4} pomnilnika od možnih {5}. V pomnilniku hrani {6} nedavnih datotek in ga vrne, ko je potreben.
+
+= Nothing heavy
+> Nič zahtevnega
+
+= {0} uses {1}, {2} in use
+> {0} porabi {1}, v uporabi {2}
+
+= {0} uses {1}, the most
+> {0} porabi {1}, največ
+
+= Nothing is using port {0}.
+> Vrat {0} ne uporablja nič.
+
+= Type a port number after the colon, like :3000.
+> Za dvopičje vpišite številko vrat, na primer :3000.
+
+= Which file is stuck?
+> Katera datoteka je zataknjena?
+
+= {0} files
+> Datoteke: {0}
+
+= Looking for what is using {0}…
+> Iščem, kaj uporablja {0}…
+
+= Windows couldn’t say what is using {0}.
+> Windows ne ve, kaj uporablja {0}.
+
+= There are no files in {0} to check.
+> V {0} ni datotek za preverjanje.
+
+= TMN may not look inside {0}.
+> TMN ne sme pogledati v {0}.
+
+= Nothing is using {0}.
+> {0} ne uporablja nič.
+
+= Nothing is using the {0} files TMN could check in {1}. It couldn’t check all of them.
+> Datotek, ki jih je TMN lahko preveril ({0} v {1}), ne uporablja nič. Vseh ni mogel preveriti.
+
+= The program using {0} has closed.
+> Program, ki je uporabljal {0}, se je zaprl.
+
+= Showing what is using {0}.
+> Prikazano, kaj uporablja {0}.
+
+= Show all programs
+> Pokaži vse programe
+
+= Let go over a window.
+> Spustite nad oknom.
+
+= Find a program
+> Poišči program
+
+= Find a program, or a port like :3000
+> Poiščite program ali vrata, npr. :3000
+
+= new program|new programs
+> nov program|nova programa|novi programi|novih programov
+
+= handle|handles
+> ročica|ročici|ročice|ročic
+
+= Details
+> Podrobnosti
+
+= {0}, expanded
+> {0}, razširjeno
+
+= {0}, collapsed
+> {0}, strnjeno
+
+= {0} memory, {1} processor
+> {0} pomnilnika, {1} procesorja
+
+= part of Windows, can't be ended
+> del sistema Windows, ni ga mogoče končati
+
+= Leave it open
+> Pusti odprt
+
+= End all {0}?
+> Končaj vse ({0})?
+
+= Restart anyway?
+> Vseeno znova zaženi?
+
+= End now
+> Končaj zdaj
+
+= Ending
+> Se končuje
+
+= Ended
+> Končan
+
+= Only an admin may end this. Windows will ask you first.
+> To lahko konča samo skrbnik. Windows vas bo prej vprašal.
+
+= process {0}
+> proces {0}
+
+= Frozen
+> Zamrznjen
+
+= Hide details
+> Skrij podrobnosti
+
+= Show details
+> Pokaži podrobnosti
+
+= Not responding
+> Se ne odziva
+
+= Asleep
+> Spi
+
+= Slowed down
+> Upočasnjen
+
+= Asked to close. It may be waiting for you to save
+> Prosili smo ga, naj se zapre. Morda čaka, da shranite
+
+= Starts in {0} ways
+> Načini zagona: {0}
+
+= {0} switched off
+> Izklopljeno: {0}
+
+= Slows your sign-in
+> Upočasni prijavo
+
+= Some effect on your sign-in
+> Nekaj vpliva na prijavo
+
+= Little effect on your sign-in
+> Malo vpliva na prijavo
+
+= almost no time
+> skoraj nič časa
+
+= started {0} after you signed in
+> zagnan {0} po prijavi
+
+= At sign-in: {0}, {1} read or written
+> Ob prijavi: {0}, prebrano ali zapisano {1}
+
+= almost no processor time
+> skoraj nič časa procesorja
+
+= {0} of processor time
+> {0} časa procesorja
+
+= It runs inside another program, so what it uses now can’t be told apart
+> Teče v drugem programu, zato ni mogoče ločiti, koliko porabi zdaj
+
+= Now: {0} of memory
+> Zdaj: {0} pomnilnika
+
+= Not seen at the measured sign-in.
+> Ob izmerjeni prijavi ga ni bilo videti.
+
+= New, first seen today at {0}
+> Nov, prvič opažen danes ob {0}
+
+= New, first seen on {0} at {1}
+> Nov, prvič opažen {0} ob {1}
+
+= Started by {0}
+> Zagnal ga je {0}
+
+= {0}: TMN wasn’t watching
+> {0}: TMN ni spremljal
+
+= {0}: processor {1}%, memory {2}%
+> {0}: procesor {1} %, pomnilnik {2} %
+
+= Stays
+> Ostane
+
+= Show it in the list
+> Pokaži ga na seznamu
+
+= Programs
+> Programi
+
+= Performance
+> Delovanje
+
+= Startup
+> Zagon
+
+= Optimize
+> Optimiziraj
+
+= Clear search
+> Počisti iskanje
+
+= Minimize
+> Pomanjšaj
+
+= Close
+> Zapri
+
+= Show its window
+> Pokaži njegovo okno
+
+= Like pressing the X. The program can ask you to save first.
+> Kot pritisk na X. Program vas lahko prej vpraša, ali želite shraniti.
+
+= Done
+> V redu
+
+= Choose what to close
+> Izberi, kaj zapreti
+
+= Still feels slow?
+> Se še zdi počasen?
+
+= What slowed it down earlier
+> Kaj ga je upočasnilo prej
+
+= End all
+> Končaj vse
+
+= Keep these and close others
+> Obdrži te in zapri druge
+
+= Keeps these and shows what else could be closed. Nothing is closed yet.
+> Obdrži te in pokaže, kaj drugega bi se lahko zaprlo. Nič se še ne zapre.
+
+= Choose none
+> Počisti izbiro
+
+= Earlier slowdowns
+> Prejšnje upočasnitve
+
+= All numbers
+> Vse številke
+
+= Everything the program reads and writes: files, and data passed between programs.
+> Vse, kar program prebere in zapiše: datoteke in podatki med programi.
+
+= What the program sends and receives over the network. Empty where Windows doesn’t say, mostly for its own services.
+> Kaj program pošlje in prejme po omrežju. Prazno, kjer Windows tega ne pove, večinoma pri svojih storitvah.
+
+= Every time it runs
+> Vsakič, ko teče
+
+= Running for
+> Teče
+
+= Started by
+> Zagnal ga je
+
+= Processes
+> Procesi
+
+= Who goes first when the processor is busy.
+> Kdo ima prednost, ko je procesor zaposlen.
+
+= Made by
+> Izdelovalec
+
+= Location
+> Mesto
+
+= Ends the program and opens it again.
+> Konča program in ga znova odpre.
+
+= Stops it using the processor without closing it. Resume when you want it back.
+> Program neha uporabljati procesor, ne da bi se zaprl. Nadaljujte ga, ko ga spet potrebujete.
+
+= Processor use
+> Raba procesorja
+
+= Memory use
+> Raba pomnilnika
+
+= Ended recently
+> Nedavno končano
+
+= Find by window
+> Najdi po oknu
+
+= Drag this onto a window to see which program it belongs to.
+> Povlecite na okno, da vidite, kateremu programu pripada.
+
+= Point at a window
+> Pokažite na okno
+
+= Find by file
+> Najdi po datoteki
+
+= Shows what is using a file. You can also drop the file anywhere on TMN.
+> Pokaže, kaj uporablja datoteko. Datoteko lahko tudi spustite kamor koli na TMN.
+
+= Find what is using a file
+> Najdi, kaj uporablja datoteko
+
+= Open a program
+> Odpri program
+
+= Works even when the Start menu doesn’t.
+> Deluje, tudi ko meni Start ne.
+
+= Sort again (F5)
+> Znova razvrsti (F5)
+
+= See any other moment
+> Poglej drug trenutek
+
+= Change when TMN watches
+> Spremeni, kdaj TMN spremlja
+
+= Clear the list
+> Počisti seznam
+
+= Behind most of them
+> Najpogostejši vzroki
+
+= See everything that was running then
+> Pokaži vse, kar je takrat teklo
+
+= The longest of these days
+> Najdaljša v teh dneh
+
+= Programs you slowed down
+> Programi, ki ste jih upočasnili
+
+= Look back
+> Pogled nazaj
+
+= Click any moment of the last 7 days to see what was running then.
+> Kliknite poljuben trenutek zadnjih 7 dni, da vidite, kaj je takrat teklo.
+
+= Forget all of it
+> Pozabi vse
+
+= Something slowed the PC down
+> Nekaj je upočasnilo računalnik
+
+= Moment of the day
+> Trenutek dneva
+
+= Right now
+> Ta trenutek
+
+= The last 2½ minutes
+> Zadnji 2½ minuti
+
+= Where the memory is
+> Kje je pomnilnik
+
+= Processor cores and more numbers
+> Jedra procesorja in več številk
+
+= Everything that starts by itself: when you sign in, with Windows, or some time later. Switch one off and it stays installed, but no longer starts by itself.
+> Vse, kar se zažene samo: ob prijavi, z Windows ali nekaj pozneje. Kar izklopite, ostane nameščeno, a se ne zažene več samo.
+
+= Looking everywhere things can start from…
+> Iščem povsod, od koder se lahko kaj zažene…
+
+= Ways {0} starts
+> Načini, kako se zažene {0}
+
+= Processor time at sign-in
+> Čas procesorja ob prijavi
+
+= Also started by itself
+> Tudi to se je zagnalo samo
+
+= These are on no list, so there is nothing to switch here. Another program opened them; look in that program’s own settings.
+> Teh ni na nobenem seznamu, zato tukaj ni kaj preklopiti. Odprl jih je drug program, poglejte v njegove nastavitve.
+
+= Sound, touchpad, graphics, power and the like. TMN shows them but doesn’t switch them, because the hardware may stop working properly.
+> Zvok, sledilna ploščica, grafika, napajanje in podobno. TMN jih pokaže, a jih ne preklaplja, ker strojna oprema morda ne bi delovala prav.
+
+= Windows needs these, or starts them only when it does. They can’t be switched off here.
+> Windows te potrebuje ali pa jih zažene samo takrat. Tukaj jih ni mogoče izklopiti.
+
+= Your setups
+> Vaše shranjene izbire
+
+= A setup that is switched on starts by itself when its program opens. You get 15 seconds to say no, and nothing that has a reason to stay open is closed.
+> Vklopljena izbira se začne sama, ko se odpre njen program. Imate 15 sekund, da jo zavrnete, in nič, kar ima razlog, da ostane odprto, se ne zapre.
+
+= Start by itself: {0}
+> Naj se začne sama: {0}
+
+= Choose
+> Izberi
+
+= Remove
+> Odstrani
+
+= What do you need now?
+> Kaj potrebujete zdaj?
+
+= Choose one or more programs. TMN then closes the others that use up this PC, and can open them again afterwards.
+> Izberite enega ali več programov. TMN potem zapre druge, ki obremenjujejo računalnik, in jih lahko pozneje znova odpre.
+
+= Need {0}
+> Potrebujem {0}
+
+= Save as a setup
+> Shrani izbiro
+
+= Keeps this choice under a name. It can then start by itself.
+> To izbiro obdrži pod imenom. Potem se lahko začne sama.
+
+= Name of the setup
+> Ime izbire
+
+= Save
+> Shrani
+
+= Save the setup
+> Shrani izbiro
+
+= Cancel
+> Prekliči
+
+= Cancel saving
+> Prekliči shranjevanje
+
+= These use up your PC
+> Ti obremenjujejo računalnik
+
+= Switch off what should stay open. TMN remembers it.
+> Izklopite, kar naj ostane odprto. TMN si to zapomni.
+
+= Better left open
+> Bolje pustiti odprto
+
+= There is a reason to keep these. Switch one on to close it this time.
+> Te je dobro obdržati. Vklopite katerega, da ga tokrat zaprete.
+
+= Not listed: Windows itself, security software, and programs too small to matter.
+> Ni na seznamu: Windows, varnostna programska oprema in programi, ki so premajhni, da bi bili pomembni.
+
+= Ends the mode without opening anything. Services start again.
+> Konča način, ne da bi kaj odprl. Storitve se znova zaženejo.
+
+= Dismiss
+> Opusti
+
+= Colors
+> Barve
+
+= Like Windows
+> Kot Windows
+
+= Light
+> Svetle
+
+= Dark
+> Temne
+
+= Language
+> Jezik
+
+= Keep above other windows
+> Vedno nad drugimi okni
+
+= Keep watching after I close the window
+> Spremljaj tudi, ko zaprem okno
+
+= Keep watching after I close it
+> Spremljaj tudi, ko ga zaprem
+
+= Ctrl+Alt+Esc opens it from anywhere
+> Ctrl+Alt+Esc ga odpre od koder koli
+
+= Start with Windows
+> Zaženi skupaj z Windows
+
+= Replace Windows Task Manager
+> Nadomesti Upravitelja opravil
+
+= Ctrl+Shift+Esc opens TMN. Asks for admin.
+> Ctrl+Shift+Esc odpre TMN. Vpraša za skrbnika.
+
+= Tell me what slows the PC down
+> Povej, kaj upočasnjuje računalnik
+
+= While TMN is minimized or in the background
+> Medtem ko je TMN pomanjšan ali v ozadju
+
+= Tell me about new versions
+> Povej, ko izide nova različica
+
+= Looks once a day. Sends nothing about you.
+> Pogleda enkrat na dan. O vas ne pošlje ničesar.
+
+= Reopen with admin rights
+> Znova odpri s skrbniškimi pravicami

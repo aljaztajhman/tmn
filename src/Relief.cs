@@ -10,7 +10,10 @@ namespace Tmn
         public sealed class Mark { public double Cpu, Disk, Memory; public bool Known; }
         private sealed class Look { public DateTime When; public double Cpu, Disk, Memory; }
         private readonly List<Look> _last = new List<Look>();
-        private Mark _before; private string _what; private DateTime _since; private bool _strained, _slowing;
+        /// <summary>The last result was a real difference.</summary>
+        public bool Helped { get; private set; }
+        public bool Waiting { get { return _before != null; } }
+        private Mark _before, _was; private bool _cpu, _disk, _mem, _short; private string _what, _whatWas; private DateTime _since; private bool _strained, _slowing;
         /// <summary>The first seconds after ending something are busy with the ending itself.</summary>
         public const double Settle = 3, Watch = 9;
 
@@ -40,26 +43,44 @@ namespace Tmn
         public void Began(string what, Mark before, bool strained, DateTime now, bool slowing = false)
         {
             // Two in a row are judged together, from before the first one.
-            if (_before != null) { _what += " and " + what; _strained |= strained; _slowing |= slowing; _since = now; return; }
+            if (_before != null) { _what = L.F("{0} and {1}", _what, what); _strained |= strained; _slowing |= slowing; _since = now; return; }
             if (!before.Known) return;
             _what = what; _before = before; _strained = strained; _slowing = slowing; _since = now;
         }
 
+        /// <param name="still">what is still busy, in a sentence. Empty when nothing is.</param>
+        private string Join(List<string> parts, string still)
+        {
+            return L.F("After {0}, {1}.", _whatWas, Fmt.Join(parts)) + (still.Length > 0 ? " " + still : _short ? " " + L.T("The PC can keep up again.") : "");
+        }
+        /// <summary>The last result with the figures of this moment, so that it never says something else than the readings beside it.</summary>
+        public string Again(SystemStats s, string still, Func<double, string> bytes)
+        {
+            if (_was == null) return _lastSaid;
+            var parts = new List<string>();
+            if (_cpu) parts.Add(L.F("the processor went from {0} to {1}", Fmt.Pct(_was.Cpu), Fmt.Pct(s.Cpu)));
+            if (_disk) parts.Add(L.F("the disk went from {0} to {1}", Fmt.Pct(_was.Disk), Fmt.Pct(s.DiskActive)));
+            if (_mem) parts.Add(L.F("memory in use went from {0} to {1}", bytes(_was.Memory), bytes(s.MemUsed)));
+            return Join(parts, still);
+        }
+        private string _lastSaid = "";
+        public string Result(DateTime now, string still, Func<double, string> bytes) { string s = Measured(now, still, bytes); if (s != null) _lastSaid = s; return s; }
+
         /// <returns>what changed, once, when it can be told. null before that, and when there is nothing worth saying.</returns>
-        public string Result(DateTime now, bool stillStrained, Func<double, string> bytes)
+        private string Measured(DateTime now, string still, Func<double, string> bytes)
         {
             if (_before == null || (now - _since).TotalSeconds < Settle + Watch) return null;
             var a = Mean(_since.AddSeconds(Settle), now); var b = _before; string what = _what; bool strained = _strained; _before = null;
             if (!a.Known) return null;
-            var parts = new List<string>();
-            if (b.Cpu - a.Cpu >= 10) parts.Add("the processor went from " + b.Cpu.ToString("0") + "% to " + a.Cpu.ToString("0") + "%");
-            if (b.Disk - a.Disk >= 20) parts.Add("the disk went from " + b.Disk.ToString("0") + "% to " + a.Disk.ToString("0") + "%");
-            if (b.Memory - a.Memory >= 500e6) parts.Add("memory in use went from " + bytes(b.Memory) + " to " + bytes(a.Memory));
+            Helped = false; _was = null; var parts = new List<string>();
+            if (b.Cpu - a.Cpu >= 10) parts.Add(L.F("the processor went from {0} to {1}", Fmt.Pct(b.Cpu), Fmt.Pct(a.Cpu)));
+            if (b.Disk - a.Disk >= 20) parts.Add(L.F("the disk went from {0} to {1}", Fmt.Pct(b.Disk), Fmt.Pct(a.Disk)));
+            if (b.Memory - a.Memory >= 500e6) parts.Add(L.F("memory in use went from {0} to {1}", bytes(b.Memory), bytes(a.Memory)));
             // What was slowed down may still use all that nobody else wants, and that is how it is meant.
-            if (parts.Count == 0 && _slowing && strained && stillStrained) return "After " + what + " the PC is about as busy as before, but other programs now go first.";
-            if (parts.Count == 0) return strained && stillStrained ? "After " + what + " not much changed. Something else is slowing the PC down." : null;
-            string s = Fmt.Join(parts);
-            return "After " + what + ", " + s + "." + (strained && !stillStrained ? " The PC can keep up again." : stillStrained ? " It is still busy." : "");
+            if (parts.Count == 0 && _slowing && strained && still.Length > 0) return L.F("After {0} the PC is about as busy as before, but other programs now go first.", what);
+            if (parts.Count == 0) return strained && still.Length > 0 ? L.F("After {0} not much changed. Something else is slowing the PC down.", what) : null;
+            Helped = true; _was = b; _whatWas = what; _short = strained; _cpu = b.Cpu - a.Cpu >= 10; _disk = b.Disk - a.Disk >= 20; _mem = b.Memory - a.Memory >= 500e6;
+            return Join(parts, still);
         }
     }
 
@@ -79,18 +100,30 @@ namespace Tmn
         {
             string s = Explain.For(p.Main);
             if (s != null) { int i = s.IndexOf(". ", StringComparison.Ordinal); return i > 0 ? s.Substring(0, i + 1) : s; }
-            var by = Starter(p, snap); return by != null ? "Started by " + by.Name + "." : null;
+            var by = Starter(p, snap); return by != null ? L.F("Started by {0}.", by.Name) : null;
+        }
+
+        /// <summary>What it is or does, in a few words beside its number. Empty when nothing is known: a guess would be worse.</summary>
+        public static string Words(Program p, string known)
+        {
+            if (p.UnsavedTitle != null) return L.T("Has unsaved changes");
+            if (known != null) { int i = known.IndexOf(". ", StringComparison.Ordinal); return (i > 0 ? known.Substring(0, i) : known).TrimEnd('.'); }
+            int n = 0; string title = null; foreach (var w in p.Windows) { n++; title = (w.Title ?? "").Trim(); }
+            if (n > 1) return L.F("{0} windows", n);
+            return n == 1 && title.Length > 0 && !string.Equals(title, p.Name, StringComparison.OrdinalIgnoreCase) ? title : "";
         }
 
         /// <summary>What someone loses by ending it.</summary>
         public static string Cost(Program p)
         {
             if (p.Safety == Safety.Locked || p.IsSelf) return null;
-            if (p.IsShell) return "The taskbar and folder windows close and come back.";
-            if (p.UnsavedTitle != null) return "Has unsaved changes. Save them before you end it.";
-            if (p.Separate > 1) return "Ending it stops " + p.Separate + " separate things that run on it.";
-            int n = 0; foreach (var w in p.Windows) n++;
-            return n == 0 ? "It has no window open." : n == 1 ? "Ending it closes its window." : "Ending it closes its " + n + " windows.";
+            if (p.IsShell) return L.T("The taskbar and folder windows close and come back.");
+            if (p.UnsavedTitle != null) return L.T("It has unsaved changes. End lets it ask you to save them.");
+            if (p.Separate > 1) return L.F("Ending it stops {0} separate things that run on it.", p.Separate);
+            int n = 0; string title = null; foreach (var w in p.Windows) { n++; title = (w.Title ?? "").Trim(); }
+            // Its title is often the only sign that it is in the middle of something: "Exporting holiday video, 40%".
+            if (n == 1 && title.Length > 0 && !string.Equals(title, p.Name, StringComparison.OrdinalIgnoreCase)) return L.F("Ending it closes its window: {0}", title.Length > 80 ? title.Substring(0, 79).TrimEnd() + "…" : title);
+            return n == 0 ? L.T("It has no window open.") : n == 1 ? L.T("Ending it closes its window.") : L.F("Ending it closes its {0} windows.", n);
         }
     }
 }

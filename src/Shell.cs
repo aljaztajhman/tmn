@@ -40,10 +40,15 @@ namespace Tmn
         private static readonly ConcurrentDictionary<string, ImageSource> Icons = new ConcurrentDictionary<string, ImageSource>();
         private static Thread _thread;
 
-        public static void Icon(string appId, string path, Action<ImageSource> done)
+        /// <summary>Real pixels per unit of the window. Icons are asked for in exactly the size they are drawn in, because every other size blurs.</summary>
+        public static double Scale = 1;
+        public const int Small = 24, Big = 48;
+
+        public static void Icon(string appId, string path, Action<ImageSource> done, int size = Small)
         {
             string key = appId != null ? "shell:AppsFolder\\" + appId : path;
             if (key == null) return;
+            key = (int)Math.Round(size * Scale) + "|" + key;
             ImageSource hit;
             if (Icons.TryGetValue(key, out hit)) { if (hit != null) done(hit); return; }
             if (_thread == null)
@@ -69,10 +74,11 @@ namespace Tmn
         private static ImageSource Load(string key)
         {
             var iid = typeof(Native.IShellItemImageFactory).GUID;
+            int cut = key.IndexOf('|'), px = int.Parse(key.Substring(0, cut)); key = key.Substring(cut + 1);
             object o;
             if (Native.SHCreateItemFromParsingName(Identities.OnDisk(key), IntPtr.Zero, ref iid, out o) != 0) return null;
             IntPtr bmp;
-            int hr = ((Native.IShellItemImageFactory)o).GetImage(new Native.SIZE { Cx = 48, Cy = 48 }, 4, out bmp);
+            int hr = ((Native.IShellItemImageFactory)o).GetImage(new Native.SIZE { Cx = px, Cy = px }, 4, out bmp);
             Marshal.ReleaseComObject(o);
             if (hr != 0) return null;
             try { return FromBitmap(bmp); } finally { Native.DeleteObject(bmp); }
@@ -88,11 +94,22 @@ namespace Tmn
             IntPtr dc = Native.GetDC(IntPtr.Zero);
             Native.GetDIBits(dc, bmp, 0, (uint)b.Height, px, ref bi, 0);
             Native.ReleaseDC(IntPtr.Zero, dc);
-            bool alpha = false;
-            for (int i = 3; i < px.Length; i += 4) if (px[i] != 0) { alpha = true; break; }
-            var src = BitmapSource.Create(b.Width, b.Height, 96, 96, alpha ? PixelFormats.Pbgra32 : PixelFormats.Bgr32, null, px, b.Width * 4);
+            var src = BitmapSource.Create(b.Width, b.Height, 96, 96, FormatOf(px), null, px, b.Width * 4);
             src.Freeze();
             return src;
+        }
+
+        /// <summary>Windows doesn't say how an icon's edges are stored. A colour brighter than its own opacity can only be the plain kind;
+        /// reading that as the other kind gives every icon a jagged, bright rim.</summary>
+        internal static PixelFormat FormatOf(byte[] px)
+        {
+            bool alpha = false;
+            for (int i = 0; i + 3 < px.Length; i += 4)
+            {
+                byte a = px[i + 3]; if (a != 0) alpha = true;
+                if (a != 0 && (px[i] > a + 2 || px[i + 1] > a + 2 || px[i + 2] > a + 2)) return PixelFormats.Bgra32;
+            }
+            return alpha ? PixelFormats.Pbgra32 : PixelFormats.Bgr32;
         }
 
         /// <summary>By its full path: by name alone, Windows would first look in the folder TMN was opened from.</summary>
@@ -170,7 +187,7 @@ namespace Tmn
         public static string Run(string path, string args, bool admin)
         {
             try { Process.Start(new ProcessStartInfo(path, args) { UseShellExecute = true, Verb = admin ? "runas" : "", WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) }); return null; }
-            catch (System.ComponentModel.Win32Exception e) { return e.NativeErrorCode == 1223 ? "Nothing was opened." : "Windows couldn\u2019t open it: " + e.Message; }
+            catch (System.ComponentModel.Win32Exception e) { return e.NativeErrorCode == 1223 ? L.T("Nothing was opened.") : L.F("Windows couldn\u2019t open it: {0}", e.Message); }
         }
 
         private static readonly string Pretend = Environment.GetEnvironmentVariable("TMN_NOSHELL");   // for the tests

@@ -30,6 +30,7 @@
     <Compile Include="src\UI\*.cs"/>
     <Page Include="src\UI\*.xaml"><Generator>MSBuild:Compile</Generator><SubType>Designer</SubType></Page>
     <Resource Include="assets\tmn.png"/>
+    <EmbeddedResource Include="lang\*.txt"><LogicalName>%(Filename).lang.txt</LogicalName></EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
   <!-- Without the developer pack, MSBuild copies Windows' own core library next to the app. It isn't needed there. -->

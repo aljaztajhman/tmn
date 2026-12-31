@@ -8,6 +8,8 @@ namespace Tmn
     /// <summary>All P/Invoke lives here. Layouts use IntPtr/UIntPtr so the same code is right in 32-bit and 64-bit processes.</summary>
     internal static unsafe class Native
     {
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr GetModuleHandle(string name);
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi, ExactSpelling = true)] public static extern IntPtr GetProcAddress(IntPtr module, string name);
         public const uint PROCESS_TERMINATE = 0x0001;
         public const uint PROCESS_SUSPEND_RESUME = 0x0800;
         public const uint PROCESS_SET_INFORMATION = 0x0200;

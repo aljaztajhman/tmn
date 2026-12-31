@@ -69,16 +69,16 @@ namespace Tmn
         public List<Fact> Worth(List<Slowdown> past, DateTime utc)
         {
             var res = new List<Fact>();
-            if (DiskFull) res.Add(new Fact { Title = "Drive " + Drive + " is almost full", Why = Fmt.Bytes(Free) + " of " + Fmt.Bytes(Size) + " is free. Windows needs room there to work and to update.", Action = "See what takes up space", Go = "ms-settings:storagesense" });
+            if (DiskFull) res.Add(new Fact { Title = L.F("Drive {0} is almost full", Drive), Why = L.F("{0} of {1} is free. Windows needs room there to work and to update.", Fmt.Bytes(Free), Fmt.Bytes(Size)), Action = L.T("See what takes up space"), Go = "ms-settings:storagesense" });
             if (LongOn || UpdateWaits == true)
                 res.Add(new Fact
                 {
-                    Title = LongOn ? "Windows hasn\u2019t restarted for " + (int)Uptime.Value.TotalDays + " days" : "Windows is waiting for a restart",
-                    Why = (UpdateWaits == true ? "It has an update to finish. " : "") + "Choosing Restart often helps. Shutting down may not count, because Windows can save its state and pick it up again.",
-                    Action = UpdateWaits == true ? "Open Windows Update" : null, Go = "ms-settings:windowsupdate"
+                    Title = LongOn ? L.F("Windows hasn\u2019t restarted for {0}", L.N((int)Uptime.Value.TotalDays, "day", "days")) : L.T("Windows is waiting for a restart"),
+                    Why = (UpdateWaits == true ? L.T("It has an update to finish.") + " " : "") + L.T("Choosing Restart often helps. Shutting down may not count, because Windows can save its state and pick it up again."),
+                    Action = UpdateWaits == true ? L.T("Open Windows Update") : null, Go = "ms-settings:windowsupdate"
                 });
-            if (Saver == true && NoBattery) res.Add(new Fact { Title = "Energy saver is on", Why = "Windows holds the PC back to use less power.", Action = "Power settings", Go = "ms-settings:powersleep" });
-            else if (Saver == true) res.Add(new Fact { Title = "Battery saver is on", Why = "Windows holds the PC back to make the battery last longer.", Action = "Battery settings", Go = "ms-settings:batterysaver" });
+            if (Saver == true && NoBattery) res.Add(new Fact { Title = L.T("Energy saver is on"), Why = L.T("Windows holds the PC back to use less power."), Action = L.T("Power settings"), Go = "ms-settings:powersleep" });
+            else if (Saver == true) res.Add(new Fact { Title = L.T("Battery saver is on"), Why = L.T("Windows holds the PC back to make the battery last longer."), Action = L.T("Battery settings"), Go = "ms-settings:batterysaver" });
             int full = 0; var by = new Dictionary<string, int>();
             foreach (var d in past)
             {
@@ -88,7 +88,7 @@ namespace Tmn
             if (full >= 2)
             {
                 string who = null; int most = 0; foreach (var kv in by) if (kv.Value > most) { who = kv.Key; most = kv.Value; }
-                res.Add(new Fact { Title = "Memory was almost full " + full + " times in the last 7 days", Why = (most * 2 > full ? who + " used the most " + (most == full ? "every time" : most + " of those times") + ". " : "") + "Keeping fewer programs open helps.", Action = "See when", Go = "earlier" });
+                res.Add(new Fact { Title = L.F("Memory was almost full {0} times in the last 7 days", full), Why = (most * 2 > full ? (most == full ? L.F("{0} used the most every time.", who) : L.F("{0} used the most {1} of those times.", who, most)) + " " : "") + L.T("Keeping fewer programs open helps."), Action = L.T("See when"), Go = "earlier" });
             }
             return res;
         }
@@ -99,9 +99,8 @@ namespace Tmn
             get
             {
                 var ok = new List<string>();
-                if (Free >= 0 && Size > 0 && !DiskFull) ok.Add("free space on " + Drive); if (Uptime != null && !LongOn && UpdateWaits != true) ok.Add("the time since the last restart"); if (Saver == false && !NoBattery) ok.Add("battery saver");
-                string s = ok.Count == 0 ? "" : "TMN also checked " + Fmt.Join(ok) + ". Nothing stands out. ";
-                return s + "If only one program or website is slow, the cause is probably there or in the internet connection, which TMN doesn\u2019t test.";
+                if (Free >= 0 && Size > 0 && !DiskFull) ok.Add(L.F("free space on {0}", Drive)); if (Uptime != null && !LongOn && UpdateWaits != true) ok.Add(L.T("the time since the last restart")); if (Saver == false && !NoBattery) ok.Add(L.T("battery saver"));
+                return (ok.Count == 0 ? "" : L.F("TMN also checked {0}. Nothing stands out.", Fmt.Join(ok)) + " ") + L.T("If only one program or website is slow, the cause is probably there or in the internet connection, which TMN doesn\u2019t test.");
             }
         }
     }

@@ -78,7 +78,7 @@ namespace Tmn
                 dc.DrawLine(new Pen(Ink, 1), new Point(p.X, 0), new Point(p.X, h));
                 dc.DrawEllipse(Stroke, new Pen(Surface, 2), p, 5, 5);
                 double ago = his.SecondsAgo(i);
-                string t = his.Format(his[i]) + (ago < 1 ? ", now" : ", " + (ago < 90 ? ago.ToString("0") + " s ago" : (ago / 60).ToString("0.0") + " min ago"));
+                string t = his.Format(his[i]) + (ago < 1 ? ", now" : ", " + (ago < 90 ? L.F("{0} s ago", ago.ToString("0")) : L.F("{0} min ago", (ago / 60).ToString("0.0"))));
 #pragma warning disable 618
                 var ft = new FormattedText(t, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12.5, Ink);
 #pragma warning restore 618

@@ -36,6 +36,11 @@ namespace Tmn
         public bool Calm { get { if (!Ready || Strained) return false; foreach (var v in _all.Values) if (v.Hung) return false; return true; } }
         public bool Strained { get { return _sCpu + _sMem + _sDisk + _sGpu > 0; } }
 
+        /// <summary>Busy with more than graphics. A graphics card at its limit is how games and video are meant to run.</summary>
+        public bool Short { get { return _sCpu + _sMem + _sDisk > 0; } }
+        /// <summary>What is still short, in a sentence. Empty when nothing is.</summary>
+        public string Still { get { return _sMem > 0 ? L.T("Memory is still almost full.") : _sCpu > 0 ? L.T("The processor is still busy.") : _sDisk > 0 ? L.T("The disk is still busy.") : _sGpu > 0 ? L.T("The graphics card is still busy.") : ""; } }
+
         /// <summary>After a pause old averages say nothing about now.</summary>
         public void Reset() { _all.Clear(); _samples = 0; _sCpu = _sMem = _sRam = _sCommit = _sDisk = _sGpu = 0; }
 
@@ -98,6 +103,28 @@ namespace Tmn
             if (res.Count > most) res.RemoveRange(most, res.Count - most);
             return res;
         }
+        /// <summary>The one program that can honestly be called the cause: it takes most of what is short, or it is stuck. Null when
+        /// several share the blame. A busy graphics card is how games are meant to run, so nobody is blamed for that alone.</summary>
+        public Burden Cause(out Strain of, out double share)
+        {
+            of = Strain.Cpu; share = 0; if (!Ready) return null;
+            var all = Top(int.MaxValue);
+            foreach (var b in all) if (b.Hung) return b;
+            if (!Strained) return null;
+            Burden best = null;
+            foreach (var b in all)
+            {
+                double c = _sCpu > 0 && b.Cpu >= Math.Max(25, _cpu * .4) ? b.Cpu / 100 : 0;
+                double m = _sMem > 0 && _memTotal > 0 && b.Memory >= _memTotal * .25 ? b.Memory / _memTotal : 0;
+                double d = _sDisk > 0 && _diskBytes > 0 && b.DiskRate >= _diskBytes * .5 ? Math.Min(1, b.DiskRate / _diskBytes) * _disk / 100 : 0;
+                double most = Math.Max(c, Math.Max(m, d)); if (most <= share) continue;
+                best = b; share = most; of = most == c ? Strain.Cpu : most == m ? Strain.Memory : Strain.Disk;
+            }
+            return best;
+        }
+        /// <summary>How full the thing is that is short, 0 to 1.</summary>
+        public double Used(Strain k) { return (k == Strain.Memory ? _mem : k == Strain.Disk ? _disk : k == Strain.Gpu ? _gpu : _cpu) / 100; }
+
         /// <summary>A share of something that is running out matters more than the same share of something there is plenty of.</summary>
         private static double Weight(int level, double used) { return level == 2 ? 4 : level == 1 ? 2 : .4 + used / 200; }
 
@@ -105,15 +132,15 @@ namespace Tmn
         {
             get
             {
-                if (!Ready) return "Taking a look\u2026";
+                if (!Ready) return L.T("Taking a look\u2026");
                 var busy = new List<string>();
-                if (_sCpu > 0) busy.Add("processor"); if (_sDisk > 0) busy.Add("disk"); if (_sGpu > 0) busy.Add("graphics card");
-                string b = busy.Count == 0 ? null : "The " + Fmt.Join(busy) + (busy.Count == 1 ? " is" : " are") + " very busy";
-                if (_sMem > 0) return b == null ? "Memory is almost full" : "Memory is almost full, and t" + b.Substring(1);
-                if (b != null) return b;
+                if (_sCpu > 0) busy.Add(L.T("processor")); if (_sDisk > 0) busy.Add(L.T("disk")); if (_sGpu > 0) busy.Add(L.T("graphics card"));
+                bool one = busy.Count == 1; string all = Fmt.Join(busy);
+                if (_sMem > 0) return busy.Count == 0 ? L.T("Memory is almost full") : L.F(one ? "Memory is almost full, and the {0} is very busy" : "Memory is almost full, and the {0} are very busy", all);
+                if (busy.Count > 0) return L.F(one ? "The {0} is very busy" : "The {0} are very busy", all);
                 string stuck = null; int n = 0;
                 foreach (var v in _all.Values) if (v.Hung) { n++; stuck = v.Name; }
-                return n == 1 ? stuck + " is not responding" : n > 1 ? n + " programs are not responding" : "Nothing is slowing this PC down";
+                return n == 1 ? L.F("{0} is not responding", stuck) : n > 1 ? L.F("{0} not responding", L.N(n, "program is", "programs are")) : L.T("Nothing is slowing this PC down");
             }
         }
 
@@ -121,13 +148,13 @@ namespace Tmn
         {
             get
             {
-                if (!Ready) return "This takes a few seconds.";
-                if (_sMem > 0) return "Windows now moves data to the disk to make room, and that slows everything down.";
-                if (_sCpu > 0) return "Programs have to wait for their turn.";
-                if (_sDisk > 0) return "Opening programs and files takes longer.";
-                if (_sGpu > 0) return "That is normal in games and video. Otherwise, see what is using it.";
-                foreach (var v in _all.Values) if (v.Hung) return "The rest of the PC can keep up.";
-                return "The processor, memory and disk can all keep up.";
+                if (!Ready) return L.T("This takes a few seconds.");
+                if (_sMem > 0) return L.T("Windows now moves data to the disk to make room, and that slows everything down.");
+                if (_sCpu > 0) return L.T("Programs have to wait for their turn.");
+                if (_sDisk > 0) return L.T("Opening programs and files takes longer.");
+                if (_sGpu > 0) return L.T("That is normal in games and video. Otherwise, see what is using it.");
+                foreach (var v in _all.Values) if (v.Hung) return L.T("The rest of the PC can keep up.");
+                return L.T("The processor, memory and disk can all keep up.");
             }
         }
     }

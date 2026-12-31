@@ -16,7 +16,7 @@ namespace Tmn
         public string Name { get; set; }
         private ImageSource _icon; public ImageSource Icon { get { return _icon; } set { Set(ref _icon, value, "Icon"); } }
         private bool _on; public bool On { get { return _on; } set { if (Set(ref _on, value, "On")) Raise("Said"); } }
-        public string Said { get { return _on ? "Chosen" : "Not chosen"; } }   // a screen reader can’t see the check mark
+        public string Said { get { return _on ? L.T("Chosen") : L.T("Not chosen"); } }   // a screen reader can’t see the check mark
     }
 
     /// <summary>Something the mode would close, with a switch.</summary>
@@ -26,12 +26,12 @@ namespace Tmn
         public string Name { get { return It.Name; } }
         public string Why { get { return It.Why; } }
         public bool Can { get { return !It.Blocked; } }
-        public string Uses { get { return Fmt.Bytes(It.Memory) + (It.Cpu >= 1 ? ", " + Fmt.Pct(It.Cpu) + " processor" : ""); } }
-        public string Admin { get { return It.Services.Count == 0 ? "" : It.Procs.Count == 0 ? "Service, needs admin rights" : "Its service needs admin rights"; } }
-        public string Help { get { return "On closes it. " + Uses + ". " + Why; } }
+        public string Uses { get { return Fmt.Bytes(It.Memory) + (It.Cpu >= 1 ? L.F(", {0} processor", Fmt.Pct(It.Cpu)) : ""); } }
+        public string Admin { get { return It.Services.Count == 0 ? "" : It.Procs.Count == 0 ? L.T("Service, needs admin rights") : L.T("Its service needs admin rights"); } }
+        public string Help { get { return L.F("On closes it. {0}. {1}", Uses, Why); } }
         private ImageSource _icon; public ImageSource Icon { get { return _icon; } set { Set(ref _icon, value, "Icon"); } }
         private bool _on; public bool On { get { return _on; } set { if (Set(ref _on, value, "On")) Raise("Fate"); } }
-        public string Fate { get { return On ? "Will be closed" : "Stays open"; } }
+        public string Fate { get { return On ? L.T("Will be closed") : L.T("Stays open"); } }
     }
 
     /// <summary>Something the mode closed, or is still waiting for.</summary>
@@ -137,31 +137,31 @@ namespace Tmn
             bool away = _mode.On; OptChoose.Visibility = away ? Visibility.Collapsed : Visibility.Visible; OptAway.Visibility = away ? Visibility.Visible : Visibility.Collapsed;
             if (away)
             {
-                OptOnTitle.Text = _mode.Over ? "Not everything is back yet" : "Optimized for " + _mode.Names;
-                BackButton.Content = _mode.Over ? "Try again" : "Bring everything back"; LeaveButton.Content = _mode.Over ? "Leave it like this" : "Leave them closed";
+                OptOnTitle.Text = _mode.Over ? L.T("Not everything is back yet") : L.F("Optimized for {0}", _mode.Names);
+                BackButton.Content = _mode.Over ? L.T("Try again") : L.T("Bring everything back"); LeaveButton.Content = _mode.Over ? L.T("Leave it like this") : L.T("Leave them closed");
                 BackSwitch.Visibility = _mode.Over ? Visibility.Collapsed : Visibility.Visible;
-                BackSwitch.IsChecked = _mode.BackNow; BackSwitch.Content = "Bring everything back by itself when " + (_mode.For.Count == 1 ? _mode.Names + " closes" : "they have all closed");
+                BackSwitch.IsChecked = _mode.BackNow; BackSwitch.Content = _mode.For.Count == 1 ? L.F("Bring everything back by itself when {0} closes", _mode.Names) : L.T("Bring everything back by itself when they have all closed");
                 BackButton.IsEnabled = LeaveButton.IsEnabled = !_optimizing; ShowAway(); return;
             }
             var chosen = _choices.Where(c => c.On).Select(c => c.Name).ToList(); var go = Ticked;
-            OptNone.Text = _choices.Count == 0 ? "Open the program first. Then it can be chosen here." : "Choose at least one program to see what would be closed.";
+            OptNone.Text = _choices.Count == 0 ? L.T("Open the program first. Then it can be chosen here.") : L.T("Choose at least one program to see what would be closed.");
             OptNone.Visibility = chosen.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             OptPlan.Visibility = chosen.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             int programs = go.Count(r => r.It.Procs.Count > 0), services = go.Count(r => r.It.Procs.Count == 0);
-            var parts = new List<string>(); if (programs > 0) parts.Add("closes " + Fmt.Count(programs, "program", "programs")); if (services > 0) parts.Add("stops " + Fmt.Count(services, "service", "services"));
-            OptSum.Text = go.Count == 0 ? "Nothing to close" : Capital(string.Join(" and ", parts)) + (go.Count == 1 && go[0].It.Services.Count == 0 ? " that uses " : " that use ") + Fmt.Bytes(go.Sum(r => (double)r.It.Memory)) + " of memory";
+            string some = L.N(programs, "program", "programs"), them = L.N(services, "service", "services"), room = Fmt.Bytes(go.Sum(r => (double)r.It.Memory)); double cpu = go.Sum(r => r.It.Cpu);
+            if (cpu >= 1) room = L.F("{0} and {1} of the processor", room, Fmt.Pct(cpu));
+            OptSum.Text = go.Count == 0 ? L.T("Nothing to close") : services == 0 ? L.F("Closing {0} frees {1}", some, room) : programs == 0 ? L.F("Stopping {0} frees {1}", them, room) : L.F("Closing {0} and stopping {1} frees {2}", some, them, room);
             bool admin = !Elevated.IsAdmin && go.Exists(r => r.It.Services.Count > 0);
-            OptHow.Text = go.Count == 0 ? "Switch something on below to close it." : "Programs are asked to close, so they can save or ask you first. You can bring everything back with one press." + (admin ? " Windows asks for admin rights for the services. If you say no, only the programs are closed." : "");
+            OptHow.Text = go.Count == 0 ? L.T("Switch something on below to close it.") : L.T("Programs are asked to close, so they can save or ask you first. You can bring everything back with one press.") + (admin ? " " + L.T("Windows asks for admin rights for the services. If you say no, only the programs are closed.") : "");
             OptButton.IsEnabled = go.Count > 0 && !_optimizing;
-            OptButton.Content = new TextBlock { Text = "Optimize for " + (chosen.Count > 2 ? chosen.Count + " programs" : Fmt.Join(chosen)), MaxWidth = 420, Foreground = OptButton.Foreground };
-            System.Windows.Automation.AutomationProperties.SetName(OptButton, "Optimize now");
+            OptButton.Content = new TextBlock { Text = L.F("Optimize for {0}", chosen.Count > 2 ? L.N(chosen.Count, "program", "programs") : Fmt.Join(chosen)), MaxWidth = 420, Foreground = OptButton.Foreground };
+            System.Windows.Automation.AutomationProperties.SetName(OptButton, L.T("Optimize now"));
             ShowSaving(); RoomPart.Visibility = _room.Count > 0 ? Visibility.Visible : Visibility.Collapsed; SparedPart.Visibility = _spared.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
-        private static string Capital(string s) { return s.Length == 0 ? s : char.ToUpper(s[0]) + s.Substring(1); }
 
         private void OptimizeThese(List<ProgramRow> picks)
         {
-            if (_mode.On && !EndIfEmpty()) { TabOptimize.IsChecked = true; ShowToast("TMN is already optimized for " + _mode.Names + ". Bring everything back first, then choose again.", null, null); return; }
+            if (_mode.On && !EndIfEmpty()) { TabOptimize.IsChecked = true; ShowToast(L.F("TMN is already optimized for {0}. Bring everything back first, then choose again.", _mode.Names), null, null); return; }
             _choices.Clear(); TabOptimize.IsChecked = true; LoadOptimize(picks.Where(MayNeed).ToList());
         }
         private void ManyOptimize_Click(object s, RoutedEventArgs e) { OptimizeThese(List.SelectedItems.OfType<ProgramRow>().ToList()); }
@@ -173,7 +173,7 @@ namespace Tmn
             await MakeRoomFor(_choices.Where(c => c.On).Select(c => new KeyValuePair<string, string>(c.Key, c.Name)).ToList(), ticked, "");
         }
 
-        private const string OptimizingFor = "After optimizing for ";
+        private bool _optimizedLast;   // the next result to be told is about this mode
         /// <param name="setup">the setup that starts this by itself, or nothing when someone pressed the button</param>
         private async Task MakeRoomFor(List<KeyValuePair<string, string>> needed, List<RoomRow> ticked, string setup)
         {
@@ -209,15 +209,15 @@ namespace Tmn
                     jobs.Add(MakeRoom(r, c.Program.UnsavedTitle != null));
                 }
                 await Task.WhenAny(Task.WhenAll(jobs), Task.Delay(20000)); NoteGone();
-                if (!alone && _mode.Closed.Count + _mode.Stopped.Count > 0) _relief.Began("optimizing for " + _mode.Names, mark, strained, DateTime.UtcNow);
+                if (!alone && _mode.Closed.Count + _mode.Stopped.Count > 0) { _relief.Began(L.F("optimizing for {0}", _mode.Names), mark, strained, DateTime.UtcNow); _optimizedLast = true; }
             }
             catch (Exception ex) { Log.Write(ex); }
             finally { _optimizing = false; }
             _room.Clear(); _spared.Clear();
-            int waits = _leaving.Count, closed = _mode.Closed.Count; string said = closed > 0 ? "Closed " + Fmt.Count(closed, "program", "programs") + "." : waits == 0 && _mode.Stopped.Count == 0 ? "Nothing was closed." : "";
-            if (closed > 0 && GainText.StartsWith("Freed")) said += " " + GainText + ".";
-            if (waits > 0) said += (said.Length > 0 ? " " : "") + (waits == 1 ? _leaving.Values.First().Row.Name + " is still open and may be asking you something." : waits + " programs are still open and may be asking you something.");
-            else if (closed + _mode.Stopped.Count == 0) { var a = _away.FirstOrDefault(x => _stayed.Contains(x.Key)); if (a != null) said += " " + a.Name + " stays open: " + a.State.TrimEnd('.') + "."; }
+            int waits = _leaving.Count, closed = _mode.Closed.Count; string said = closed > 0 ? L.F("Closed {0}.", L.N(closed, "program", "programs")) : waits == 0 && _mode.Stopped.Count == 0 ? L.T("Nothing was closed.") : "";
+            if (closed > 0 && Gained) said += " " + GainText + ".";
+            if (waits > 0) said += (said.Length > 0 ? " " : "") + (waits == 1 ? L.F("{0} is still open and may be asking you something.", _leaving.Values.First().Row.Name) : L.F("{0} programs are still open and may be asking you something.", waits));
+            else if (closed + _mode.Stopped.Count == 0) { var a = _away.FirstOrDefault(x => _stayed.Contains(x.Key)); if (a != null) said += " " + L.F("{0} stays open: {1}.", a.Name, a.State.TrimEnd('.')); }
             if (!EndIfEmpty()) ShowOptimize();
             ShowToast((said + " " + note).Trim(), null, null); _wake.Set();
         }
@@ -232,11 +232,11 @@ namespace Tmn
         private async Task<string> StopServices(List<RunningService> services)
         {
             int done = await SetServices(services.Select(x => x.Name).ToList(), false);
-            if (done < 0) return "The services keep running.";
+            if (done < 0) return L.T("The services keep running.");
             int n = 0; for (int i = 0; i < services.Count; i++) if ((done >> i & 1) == 1) { _mode.Stopped.Add(new KeyValuePair<string, string>(services[i].Name, services[i].Display)); n++; }
             foreach (var g in services.Where(x => _mode.Stopped.Exists(k => k.Key == x.Name)).GroupBy(x => x.Pid)) { Proc h; if (_snap != null && _snap.ByPid.TryGetValue(g.Key, out h)) _mode.Used["svc|" + g.First().Name] = new Use { Memory = h.PrivateBytes, Cpu = h.Cpu }; }
             _judgeServices = DateTime.UtcNow.AddSeconds(45); _mode.Save();
-            return n == services.Count ? "" : Fmt.Count(services.Count - n, "service", "services") + " couldn\u2019t be stopped.";
+            return n == services.Count ? "" : L.F("{0} couldn\u2019t be stopped.", L.N(services.Count - n, "service", "services"));
         }
 
         /// <returns>one bit for each service that was changed, or -1 if Windows was not allowed to</returns>
@@ -253,14 +253,14 @@ namespace Tmn
         {
             try
             {
-                if (Risky(r) && !(known && CanAnswer(r))) { StaysOpen(r, "Has unsaved changes"); return; }   // typed since the list was made. Known and switched on anyway: it gets to ask
+                if (Risky(r) && !(known && CanAnswer(r))) { StaysOpen(r, L.T("Has unsaved changes")); return; }   // typed since the list was made. Known and switched on anyway: it gets to ask
                 bool seen = CanAnswer(r); var procs = ProcsOf(r);
                 r.State = EndState.Closing; WaitUntilSeen(r);
                 // A browser that closes one window after the other only remembers the last one. Told that Windows closes it, it remembers them all.
                 if (seen && !Optimizer.Chromium.IsMatch(r.Program.Main.Name) && !await LeavePolitely(r, false)) return;   // it is asking something. Linger looks after it
                 if (r.State == EndState.Closing)
                 {
-                    r.Note = "Closing";
+                    r.Note = L.T("Closing");
                     string no = await Task.Run(() => Killer.AskToLeave(procs));
                     if (no != null && r.State == EndState.Closing) { r.State = EndState.None; r.Note = ""; StaysOpen(r, no); return; }
                     if (r.State != EndState.Closing && r.State != EndState.Ending) return;   // the person did something else with it
@@ -268,7 +268,7 @@ namespace Tmn
                 }
                 await EndRows(new List<LiveRow> { r });
             }
-            catch (Exception ex) { Log.Write(ex); r.State = EndState.None; StaysOpen(r, "Still open"); }
+            catch (Exception ex) { Log.Write(ex); r.State = EndState.None; StaysOpen(r, L.T("Still open")); }
         }
 
         /// <summary>Some are gone before anyone had to end them, and some once their user has answered.</summary>
@@ -306,19 +306,18 @@ namespace Tmn
                 if (a.Icon == null && r != null) a.Icon = r.Icon;
                 return a;
             };
-            foreach (var l in _leaving) { var r = l.Value.Row; var a = row(l.Key, r.Name, r); bool asks = r.Note == "Waiting for you"; a.State = asks ? "Still open, waiting for you" : "Closing"; a.Action = asks ? "Show window" : ""; }
+            foreach (var l in _leaving) { var r = l.Value.Row; var a = row(l.Key, r.Name, r); bool asks = r.Note == L.T("Waiting for you"); a.State = asks ? L.T("Still open, waiting for you") : L.T("Closing"); a.Action = asks ? L.T("Show window") : ""; }
             foreach (string k in _stayed) want.Add(k);
             foreach (var c in _mode.Closed)
             {
                 ProgramRow r; _rows.TryGetValue(c.Key, out r); bool runs = c.Runs(_modeSnap);
                 var a = row(c.Key, c.Name, r); if (a.Icon == null && !_iconAsked.Contains(c.Key)) { _iconAsked.Add(c.Key); Shell.Icon(c.AppId, c.Path, i => a.Icon = i); }
-                a.State = runs ? _mode.Returned.Contains(c.Key) ? "Was open again within a minute" + (_mode.Futile.ContainsKey(c.Key) ? ". TMN won\u2019t suggest it next time" : "") : "Running again" : "Closed"; a.Action = runs ? "" : "Open again";
+                a.State = runs ? _mode.Returned.Contains(c.Key) ? L.T("Was open again within a minute") + (_mode.Futile.ContainsKey(c.Key) ? ". " + L.T("TMN won\u2019t suggest it next time") : "") : L.T("Running again") : L.T("Closed"); a.Action = runs ? "" : L.T("Open again");
             }
-            foreach (var s in _mode.Stopped) { var a = row("svc|" + s.Key, s.Value, null); a.State = _mode.Returned.Contains("svc|" + s.Key) ? "Service, Windows started it again. TMN won\u2019t suggest it next time" : "Service, stopped"; }
+            foreach (var s in _mode.Stopped) { var a = row("svc|" + s.Key, s.Value, null); a.State = _mode.Returned.Contains("svc|" + s.Key) ? L.T("Service, Windows started it again. TMN won\u2019t suggest it next time") : L.T("Service, stopped"); }
             for (int i = _away.Count - 1; i >= 0; i--) if (!want.Contains(_away[i].Key)) _away.RemoveAt(i);
-            string t = _mode.Over ? (_mode.Stopped.Count > 0 ? Fmt.Count(_mode.Stopped.Count, "service is", "services are") + " still stopped. Trying again asks for admin rights. They also start again when you restart the PC." : "These couldn\u2019t be opened. Start them the way you usually do.") : (_mode.Closed.Count > 0 ? "Closed " + Fmt.Count(_mode.Closed.Count, "program", "programs") : "No program closed") + (_mode.Stopped.Count > 0 ? " and stopped " + Fmt.Count(_mode.Stopped.Count, "service", "services") : "") + ", at " + _mode.Since.ToLocalTime().ToString("t") + "."
-                + (_mode.Stopped.Count > 0 ? " Services also come back when you restart the PC." : "");
-            if (_mode.SetupName.Length > 0 && !_mode.Over) t += " It started by itself, from your setup " + _mode.SetupName + ".";
+            string t = _mode.Over ? (_mode.Stopped.Count > 0 ? L.F("{0} still stopped. Trying again asks for admin rights. They also start again when you restart the PC.", L.N(_mode.Stopped.Count, "service is", "services are")) : L.T("These couldn\u2019t be opened. Start them the way you usually do.")) : L.F(_mode.Stopped.Count == 0 ? "Closed {0}, at {2}." : _mode.Closed.Count == 0 ? "No program closed and stopped {1}, at {2}." : "Closed {0} and stopped {1}, at {2}.", L.N(_mode.Closed.Count, "program", "programs"), L.N(_mode.Stopped.Count, "service", "services"), _mode.Since.ToLocalTime().ToString("t")) + (_mode.Stopped.Count > 0 ? " " + L.T("Services also come back when you restart the PC.") : "");
+            if (_mode.SetupName.Length > 0 && !_mode.Over) t += " " + L.F("It started by itself, from your setup {0}.", _mode.SetupName);
             if (_mode.Said.Length > 0 && !_mode.Over) t += "\n" + _mode.Said;
             if (OptOnText.Text != t) OptOnText.Text = t;
             string gain = _mode.Over ? "" : GainText; if (OptGain.Text != gain) OptGain.Text = gain; OptGain.Visibility = gain.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -330,7 +329,7 @@ namespace Tmn
             var a = (AwayRow)((FrameworkElement)s).DataContext; ProgramRow r;
             if (_leaving.ContainsKey(a.Key)) { if (_rows.TryGetValue(a.Key, out r)) ShowWindowOf(r); return; }
             var c = _mode.Closed.Find(x => x.Key == a.Key); if (c == null) return;
-            if (!OpenAgain(c)) { ShowToast("TMN couldn\u2019t open " + c.Name + " again. Start it the way you usually do.", null, null); return; }
+            if (!OpenAgain(c)) { ShowToast(L.F("TMN couldn\u2019t open {0} again. Start it the way you usually do.", c.Name), null, null); return; }
             _mode.Closed.Remove(c); _mode.Save(); ShowAway(); _wake.Set();
         }
 
@@ -376,11 +375,11 @@ namespace Tmn
             }
             catch (Exception ex) { Log.Write(ex); }
             _optimizing = false; int left = _mode.Stopped.Count, failed = _mode.Closed.Count;
-            string text = opened > 0 ? "Opening " + Fmt.Count(opened, "program", "programs") + " again." : left + failed == 0 ? open ? "Everything is back." : "They stay closed." : "";
-            if (failed > 0) text += " TMN couldn\u2019t open " + Fmt.Join(_mode.Closed.Select(c => c.Name).ToList()) + ".";
-            if (left > 0) text += " " + Fmt.Count(left, "service is", "services are") + " still stopped.";
+            string text = opened > 0 ? L.F("Opening {0} again.", L.N(opened, "program", "programs")) : left + failed == 0 ? open ? L.T("Everything is back.") : L.T("They stay closed.") : "";
+            if (failed > 0) text += " " + L.F("TMN couldn\u2019t open {0}.", Fmt.Join(_mode.Closed.Select(c => c.Name).ToList()));
+            if (left > 0) text += " " + L.F("{0} still stopped.", L.N(left, "service is", "services are"));
             if (left + failed > 0) { _mode.Over = true; _mode.Save(); } else { _mode.End(); _choices.Clear(); }
-            ShowToast(text.Trim(), left > 0 ? "Start now" : null, () => BringBack(false));
+            ShowToast(text.Trim(), left > 0 ? L.T("Start now") : null, () => BringBack(false));
             if (!_mode.On && PageOptimize.Visibility == Visibility.Visible) LoadOptimize(); else ShowOptimize();
             _wake.Set();
         }
@@ -399,11 +398,11 @@ namespace Tmn
             _neededTold = true;
             if (_mode.BackNow && !_mode.Restarted) { BringBack(true); return; }
             if (_gone) { _offer = true; return; }
-            if (_asleep) { _offer = true; Tell(OfferText, "TMN can open again what it closed. Click here.", BalloonOptimize); } else Offer();
+            if (_asleep) { _offer = true; Tell(OfferText, L.T("TMN can open again what it closed. Click here."), BalloonOptimize); } else Offer();
         }
         private const string BalloonOptimize = "*optimize";
-        private string OfferText { get { return _mode.Restarted ? "TMN closed programs before the restart" : _mode.Names + (_mode.For.Count == 1 ? " has closed" : " have closed"); } }
-        private void Offer() { ShowToast(OfferText + ". TMN can open again what it closed.", "Bring everything back", () => BringBack(false)); }
+        private string OfferText { get { return _mode.Restarted ? L.T("TMN closed programs before the restart") : L.F(_mode.For.Count == 1 ? "{0} has closed" : "{0} have closed", _mode.Names); } }
+        private void Offer() { ShowToast(OfferText + ". TMN can open again what it closed.", L.T("Bring everything back"), () => BringBack(false)); }
 
         /// <summary>A launcher that starts a game and leaves is still needed: as the game. So whatever the chosen programs start counts too.</summary>
         private bool Needed(Snapshot snap)

@@ -39,7 +39,7 @@ function Start-Tmn([string]$Theme = 'Dark', [string]$Exe = $(if ($env:TMN_EXE) {
   if ((New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run the tests without admin rights: an admin copy of TMN uses your own settings.' }
   $id = if ($Dir) { Split-Path $Dir -Leaf } else { "t$([Guid]::NewGuid().ToString('N').Substring(0,6))" }; $dir = "$env:TEMP\tmn-ui\$id"; New-Item -ItemType Directory -Force $dir | Out-Null
   "theme=$Theme", "sort=Memory", "width=$W", "height=$H" | Out-File "$dir\settings.txt" -Encoding ascii
-  $env:TMN_INSTANCE = $id; $env:TMN_SETTINGS = $dir; $env:TMN_ONLY = 'Tmn'   # a test copy can end test programs and nothing else
+  $env:TMN_INSTANCE = $id; $env:TMN_SETTINGS = $dir; $env:TMN_ONLY = 'Tmn'; if (-not $env:TMN_LANGUAGE) { $env:TMN_LANGUAGE = 'en' }   # a test copy can end test programs and nothing else
   $p = Start-Process $Exe -PassThru; $env:TMN_INSTANCE = $null; $env:TMN_SETTINGS = $null; $env:TMN_ONLY = $null
   $end = (Get-Date).AddSeconds(60); while ((Get-Date) -lt $end) { $p.Refresh(); if ($p.MainWindowHandle -ne 0) { break }; Start-Sleep -Milliseconds 50 }
   if ($p.HasExited -or $p.MainWindowHandle -eq 0) { if (-not $p.HasExited) { $p.Kill() }; throw 'TMN showed no window within 60 seconds' }

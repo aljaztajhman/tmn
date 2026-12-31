@@ -46,6 +46,7 @@ namespace Tmn
         public long PrivateBytes;      // private working set, same number Windows Task Manager shows
         public double Cpu;             // percent of the whole machine
         public double IoRate;          // bytes per second
+        public double NetRate = -1;    // bytes per second sent and received, -1 when Windows doesn't say
         public double Gpu;
         public bool Frozen;
         public Identity Id;
@@ -72,7 +73,7 @@ namespace Tmn
         public bool IsSelf;
         public Proc Main;
         public List<Proc> Procs = new List<Proc>();
-        public double Cpu, IoRate, Gpu;
+        public double Cpu, IoRate, Gpu, NetRate = -1;
         public long Memory;
         public bool Hung, Frozen, Asleep;
         public int Separate = 1;       // how many unrelated scripts share this runtime (two node servers are two things to lose)
@@ -89,8 +90,9 @@ namespace Tmn
         public double Cpu;
         public double[] Cores = new double[0];
         public ulong MemTotal, MemUsed, MemCached, CommitUsed, CommitLimit;
+        public double MemKernel, MemFree;   // held by Windows itself and drivers, and empty. 0 when Windows doesn't say
         public double DiskActive, DiskBytes, NetDown, NetUp, Gpu;
-        public bool HasGpu;
+        public bool HasGpu, HasNet;    // HasNet: Windows counts network use per program here
         public int Processes, Threads, Handles;
         public TimeSpan Uptime;
     }

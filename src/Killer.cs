@@ -124,7 +124,7 @@ namespace Tmn
         /// <returns>null if it may be ended now, otherwise why it stays open. A program that gives no answer may be asking its user something.</returns>
         public static string AskToLeave(IList<Proc> procs)
         {
-            var pids = new HashSet<int>(); foreach (var p in procs) { if (!MayTouch(p)) return "Still open"; if (IsRunning(p)) pids.Add(p.Pid); }
+            var pids = new HashSet<int>(); foreach (var p in procs) { if (!MayTouch(p)) return L.T("Still open"); if (IsRunning(p)) pids.Add(p.Pid); }
             var windows = new List<IntPtr>();
             Native.EnumWindows((h, l) => { uint pid; Native.GetWindowThreadProcessId(h, out pid); if (pids.Contains((int)pid)) windows.Add(h); return true; }, IntPtr.Zero);
             if (windows.Count == 0) return null;
@@ -133,8 +133,8 @@ namespace Tmn
             {
                 bool answered = Native.SendMessageTimeout(w, 0x11, IntPtr.Zero, new IntPtr(1), 0, 10000, out says) != IntPtr.Zero;
                 if (!answered && !Native.IsWindow(w)) continue;   // gone meanwhile
-                asked.Add(w); if (!answered) { stays = "It didn\u2019t answer. It may be asking you something"; break; }
-                if (says == IntPtr.Zero) { stays = "It said it can\u2019t close now"; break; }
+                asked.Add(w); if (!answered) { stays = L.T("It didn\u2019t answer. It may be asking you something"); break; }
+                if (says == IntPtr.Zero) { stays = L.T("It said it can\u2019t close now"); break; }
             }
             foreach (var w in asked) Native.SendMessageTimeout(w, 0x16, new IntPtr(stays != null ? 0 : 1), new IntPtr(1), 2, 5000, out says);
             if (stays != null) return stays;

@@ -84,22 +84,22 @@ namespace Tmn
     /// <summary>What a startup program is for and what you miss when it is switched off. Only for programs we are sure about.</summary>
     public static class StartupAdvice
     {
-        private const string Sync = "Keeps your files the same here and online. Switched off, they stop syncing until you open it.";
-        private const string Chat = "Switched off, messages and calls don\u2019t reach you here until you open it.";
-        private const string Games = "Opens the game store when you sign in. Switched off, you can still open it yourself, and your games stay.";
-        private const string Remote = "Lets another device reach this PC. Switched off, that may not work any more.";
+        private static readonly string Sync = L.T("Keeps your files the same here and online. Switched off, they stop syncing until you open it.");
+        private static readonly string Chat = L.T("Switched off, messages and calls don\u2019t reach you here until you open it.");
+        private static readonly string Games = L.T("Opens the game store when you sign in. Switched off, you can still open it yourself, and your games stay.");
+        private static readonly string Remote = L.T("Lets another device reach this PC. Switched off, that may not work any more.");
         private static readonly Dictionary<string, string> ByFile = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             { "onedrive.exe", Sync }, { "dropbox.exe", Sync }, { "googledrivefs.exe", Sync },
             { "discord.exe", Chat }, { "slack.exe", Chat }, { "ms-teams.exe", Chat }, { "teams.exe", Chat }, { "telegram.exe", Chat }, { "whatsapp.exe", Chat }, { "skype.exe", Chat }, { "zoom.exe", Chat }, { "viber.exe", Chat },
             { "steam.exe", Games }, { "epicgameslauncher.exe", Games }, { "eadesktop.exe", Games }, { "battle.net.exe", Games }, { "galaxyclient.exe", Games }, { "upc.exe", Games },
             { "pservice.exe", Remote }, { "teamviewer_service.exe", Remote }, { "anydesk.exe", Remote },
-            { "officeclicktorun.exe", "Keeps Microsoft Office up to date. Keep it on: without its service, Word, Excel and the others may not open." },
-            { "securityhealthsystray.exe", "Shows the Windows Security icon beside the clock. The protection itself doesn\u2019t need it." },
-            { "msedge.exe", "Opens part of Edge ahead of time, so its window appears faster. Edge works without it." },
-            { "chrome.exe", "Opens Chrome, or part of it, when you sign in. Chrome works without it." },
-            { "spotify.exe", "Opens Spotify when you sign in. Nothing is lost without it." },
-            { "docker desktop.exe", "Starts Docker when you sign in. Switched off, containers don\u2019t run until you open it." },
+            { "officeclicktorun.exe", L.T("Keeps Microsoft Office up to date. Keep it on: without its service, Word, Excel and the others may not open.") },
+            { "securityhealthsystray.exe", L.T("Shows the Windows Security icon beside the clock. The protection itself doesn\u2019t need it.") },
+            { "msedge.exe", L.T("Opens part of Edge ahead of time, so its window appears faster. Edge works without it.") },
+            { "chrome.exe", L.T("Opens Chrome, or part of it, when you sign in. Chrome works without it.") },
+            { "spotify.exe", L.T("Opens Spotify when you sign in. Nothing is lost without it.") },
+            { "docker desktop.exe", L.T("Starts Docker when you sign in. Switched off, containers don\u2019t run until you open it.") },
         };
         // These start through a helper called Update.exe, so the file says nothing.
         private static readonly string[] ByName = { "Discord", "Slack", "Microsoft Teams" };
@@ -117,7 +117,7 @@ namespace Tmn
             string s;
             foreach (var i in g.Items) if (!string.IsNullOrEmpty(i.Path)) { int cut = i.Path.LastIndexOf('\\'); if (ByFile.TryGetValue(i.Path.Substring(cut + 1), out s)) return s; }
             foreach (string n in ByName) if (g.Name.Equals(n, StringComparison.OrdinalIgnoreCase)) return Chat;
-            return g.Name.IndexOf("updat", StringComparison.OrdinalIgnoreCase) >= 0 ? "It probably keeps a program up to date, also with security fixes, so it is usually worth keeping." : null;
+            return g.Name.IndexOf("updat", StringComparison.OrdinalIgnoreCase) >= 0 ? L.T("It probably keeps a program up to date, also with security fixes, so it is usually worth keeping.") : null;
         }
     }
 }

@@ -58,10 +58,10 @@ namespace Tmn
         public string Against(SignInRecord before, Func<double, string> time)
         {
             if (!Comparable(before) || Ready <= 0 && before.Ready <= 0) return "";
-            if (before.Ready <= 0) return "Ready " + time(Ready) + " after you sign in. Before, it was still busy after five minutes.";
-            if (Ready <= 0) return "Still busy after five minutes. Before, it was ready after " + time(before.Ready) + ".";
-            double d = before.Ready - Ready; string now = "Ready " + time(Ready) + " after you sign in, ";
-            return Math.Abs(d) < 5 ? now + "about as fast as before" : now + time(Math.Abs(d)) + (d > 0 ? " sooner than before" : " later than before");
+            if (before.Ready <= 0) return L.F("Ready {0} after you sign in. Before, it was still busy after five minutes.", time(Ready));
+            if (Ready <= 0) return L.F("Still busy after five minutes. Before, it was ready after {0}.", time(before.Ready));
+            double d = before.Ready - Ready; string now = time(Ready), by = time(Math.Abs(d));
+            return Math.Abs(d) < 5 ? L.F("Ready {0} after you sign in, about as fast as before", now) : L.F(d > 0 ? "Ready {0} after you sign in, {1} sooner than before" : "Ready {0} after you sign in, {1} later than before", now, by);
         }
 
         // ------------------------------------------------------------------ measuring

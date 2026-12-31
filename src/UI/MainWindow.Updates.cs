@@ -20,7 +20,7 @@ namespace Tmn
 
         private void StartUpdates(bool justUpdated)
         {
-            if (justUpdated) ShowToast("TMN is now version " + Entry.Mine + ".", null, null);
+            if (justUpdated) ShowToast(L.F("TMN is now version {0}.", Entry.Mine), null, null);
             ShowUpdateState("");
             string exe = Elevated.ExePath;
             Task.Delay(8000).ContinueWith(t => { if (!_updating) Updates.Tidy(exe); });   // by then the older copy has closed. Never during an update: its files are the ones Tidy removes
@@ -49,12 +49,12 @@ namespace Tmn
                 var r = await Task.Run(() => Updates.Latest());
                 Settings.LastLook = DateTime.UtcNow; Settings.Save();
                 _newer = r.Version > Entry.Mine ? r : null;
-                if (_newer == null) said = "This is the newest version.";
+                if (_newer == null) said = L.T("This is the newest version.");
             }
             catch (Exception e)
             {
                 if (!Expected(e)) Log.Write(e);
-                said = "Couldn\u2019t reach the download page.";
+                said = L.T("Couldn\u2019t reach the download page.");
             }
             _looking = false; asked = _asked; _asked = false;
             _said = asked ? said : ""; _saidAt = DateTime.UtcNow;
@@ -74,19 +74,19 @@ namespace Tmn
         {
             if (_newer == null || _updating || Toast.Visibility == Visibility.Visible || (!again && Settings.Told == _newer.Version.ToString(3))) return;
             Settings.Told = _newer.Version.ToString(3); Settings.Save();
-            ShowToast("TMN " + _newer.Version.ToString(3) + " is out. " + _newer.Notes, "Update", InstallUpdate);
+            ShowToast(L.F("TMN {0} is out. {1}", _newer.Version.ToString(3), _newer.Notes), L.T("Update"), InstallUpdate);
         }
 
         private void ShowUpdateState(string said)
         {
-            VersionText.Text = "TMN " + Entry.Mine + (Elevated.IsAdmin ? ", running with admin rights" : "");
-            UpdateButton.Content = _newer != null ? "Update to " + _newer.Version.ToString(3) : "Check for updates";
+            VersionText.Text = "TMN " + Entry.Mine + (Elevated.IsAdmin ? ", " + L.T("running with admin rights") : "");
+            UpdateButton.Content = _newer != null ? L.F("Update to {0}", _newer.Version.ToString(3)) : L.T("Check for updates");
             UpdateButton.IsEnabled = !_looking && !_updating;
-            if (ByWinget) { UpdateButton.Visibility = SetUpdates.Visibility = Visibility.Collapsed; said = "Installed with winget, which also updates it."; }
+            if (ByWinget) { UpdateButton.Visibility = SetUpdates.Visibility = Visibility.Collapsed; said = L.T("Installed with winget, which also updates it."); }
             UpdateSaid.Text = _newer != null && said.Length == 0 ? _newer.Notes : said;
             UpdateSaid.Visibility = UpdateSaid.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; Voice.Say(UpdateSaid);
             UpdateDot.Visibility = _newer != null ? Visibility.Visible : Visibility.Collapsed;
-            System.Windows.Automation.AutomationProperties.SetName(SettingsButton, _newer != null ? "Settings, a new version is out" : "Settings");
+            System.Windows.Automation.AutomationProperties.SetName(SettingsButton, _newer != null ? L.T("Settings, a new version is out") : L.T("Settings"));
         }
 
         private void Update_Click(object s, RoutedEventArgs e)
@@ -95,18 +95,18 @@ namespace Tmn
             SettingsPopup.IsOpen = false; InstallUpdate();
         }
 
-        private static string DoesntOpen(string name) { return name + " doesn\u2019t open on this PC, so this version stays."; }
+        private static string DoesntOpen(string name) { return L.F("{0} doesn\u2019t open on this PC, so this version stays.", name); }
 
         private async void InstallUpdate()
         {
             var r = _newer; if (r == null || _updating) return;
             var busy = _rows.Values.FirstOrDefault(x => x.State == EndState.Closing || x.State == EndState.Ending);
-            if (busy != null) { ShowToast("TMN is still closing " + busy.Name + ". Update when that is done.", "Update", InstallUpdate); return; }
+            if (busy != null) { ShowToast(L.F("TMN is still closing {0}. Update when that is done.", busy.Name), L.T("Update"), InstallUpdate); return; }
             string exe = Elevated.ExePath, name = "TMN " + r.Version.ToString(3);
             bool shared = exe.Equals(Elevated.InstalledPath, StringComparison.OrdinalIgnoreCase), direct = Updates.CanWrite(Path.GetDirectoryName(exe));
             if (!direct && !shared)
             {
-                ShowToast("TMN isn\u2019t allowed to change files in its own folder. Download " + name + " and open it instead.", "Open the page", () => Shell.Open(Updates.Home + "/latest"));
+                ShowToast(L.F("TMN isn\u2019t allowed to change files in its own folder. Download {0} and open it instead.", name), L.T("Open the page"), () => Shell.Open(Updates.Home + "/latest"));
                 return;
             }
             _updating = true; ShowUpdateState("Updating\u2026");
@@ -115,10 +115,10 @@ namespace Tmn
             {
                 // It may be days since it was told about, and there may be a better one by now.
                 r = await Task.Run(() => Updates.Latest());
-                if (r.Version <= Entry.Mine) { _newer = null; _updating = false; ShowUpdateState(""); ShowToast("That version was taken back. This is the newest one.", null, null); return; }
+                if (r.Version <= Entry.Mine) { _newer = null; _updating = false; ShowUpdateState(""); ShowToast(L.T("That version was taken back. This is the newest one."), null, null); return; }
                 _newer = r; name = "TMN " + r.Version.ToString(3);
                 string fresh = exe + ".new";
-                ShowToast("Getting " + name + "\u2026", null, null); _toastTimer.Stop();
+                ShowToast(L.F("Getting {0}\u2026", name), null, null); _toastTimer.Stop();
                 if (direct) await Task.Run(() => Updates.Download(r, fresh, null));
                 bool opens = direct && await Task.Run(() => Updates.Opens(fresh));
                 if (direct && !opens) { failed = DoesntOpen(name); await Task.Run(() => Updates.Drop(fresh)); }
@@ -127,7 +127,7 @@ namespace Tmn
                 {
                     // This copy belongs to everyone on the PC, so Windows asks first. The helper does the rest where only admins can write.
                     int code = await Task.Run(() => Elevated.Run("--update"));
-                    if (code != Elevated.Ok) failed = code == Elevated.Cancelled ? "Nothing was changed." : code == Elevated.NotOpening ? DoesntOpen(name) : "The update didn\u2019t finish. TMN keeps working as it is.";
+                    if (code != Elevated.Ok) failed = code == Elevated.Cancelled ? L.T("Nothing was changed.") : code == Elevated.NotOpening ? DoesntOpen(name) : L.T("The update didn\u2019t finish. TMN keeps working as it is.");
                 }
                 if (failed == null)
                 {
@@ -146,7 +146,7 @@ namespace Tmn
                     {
                         bool back = !direct && await Task.Run(() => Elevated.Run("--update-copy", Elevated.Aside(exe))) == Elevated.Ok;   // this copy, from where it was moved to
                         if (direct) { await Task.Run(() => Updates.Undo(exe)); swapped = false; }
-                        failed = direct || back ? DoesntOpen(name) : name + " is in place but didn\u2019t open. Don\u2019t close this window before it does.";
+                        failed = direct || back ? DoesntOpen(name) : L.F("{0} is in place but didn\u2019t open. Don\u2019t close this window before it does.", name);
                     }
                 }
             }
@@ -154,12 +154,12 @@ namespace Tmn
             {
                 if (!Expected(e)) Log.Write(e);
                 string lost = null;
-                if (swapped) try { Updates.Undo(exe); } catch (Exception x) { Log.Write(x); lost = "The update went wrong and couldn\u2019t be taken back. Download TMN again before you close this window."; }
-                failed = lost ?? (e is InvalidDataException ? e.Message + " Nothing was changed." : e is WebException ? "The download didn\u2019t work. Nothing was changed." : "The new version couldn\u2019t be put in place: " + e.Message);
+                if (swapped) try { Updates.Undo(exe); } catch (Exception x) { Log.Write(x); lost = L.T("The update went wrong and couldn\u2019t be taken back. Download TMN again before you close this window."); }
+                failed = lost ?? (e is InvalidDataException ? L.F("{0} Nothing was changed.", e.Message) : e is WebException ? L.T("The download didn\u2019t work. Nothing was changed.") : L.F("The new version couldn\u2019t be put in place: {0}", e.Message));
             }
             if (_closed) return;
             _updating = false; ShowUpdateState("");
-            ShowToast(failed, "Try again", InstallUpdate);
+            ShowToast(failed, L.T("Try again"), InstallUpdate);
         }
     }
 }

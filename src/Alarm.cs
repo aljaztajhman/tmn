@@ -34,13 +34,13 @@ namespace Tmn
 
         public static string Title(Slowdown d)
         {
-            return d.Kind == Strain.Memory ? "Memory is almost full" : d.Who[0].Name + (d.Kind == Strain.Cpu ? " keeps the processor busy" : " keeps the disk busy");
+            return d.Kind == Strain.Memory ? L.T("Memory is almost full") : L.F(d.Kind == Strain.Cpu ? "{0} keeps the processor busy" : "{0} keeps the disk busy", d.Who[0].Name);
         }
         public static string Text(Slowdown d, Func<double, string> bytes, Func<TimeSpan, string> span)
         {
             var c = d.Who[0];
-            return d.Kind == Strain.Memory ? c.Name + " uses " + bytes(c.Value) + ", the most. Click to see it in TMN."
-                : (d.Kind == Strain.Cpu ? c.Value.ToString("0") + "% of the processor" : bytes(c.Value) + "/s") + " for " + span(d.Length) + ". Click to end it or slow it down.";
+            return d.Kind == Strain.Memory ? L.F("{0} uses {1}, the most. Click to see it in TMN.", c.Name, bytes(c.Value))
+                : L.F("{0} for {1}. Click to end it or slow it down.", d.Kind == Strain.Cpu ? L.F("{0}% of the processor", c.Value.ToString("0")) : bytes(c.Value) + "/s", span(d.Length));
         }
 
         [StructLayout(LayoutKind.Sequential)] private struct Input { public int Size; public uint Time; }

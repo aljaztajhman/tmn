@@ -89,7 +89,7 @@ namespace Tmn
                                 using (var pars = k.OpenSubKey("Parameters")) dll = pars == null ? null : Convert.ToString(pars.GetValue("ServiceDll"));
                             string path = driver && image.Length == 0 ? WinDir + @"System32\drivers\" + name + ".sys" : ServiceFile(image);
                             var i = new StartupItem { Id = (driver ? "drv|" : "svc|") + name, Name = Words(Convert.ToString(k.GetValue("DisplayName"))) ?? name, Command = image, Path = path, NeedsAdmin = true, Enabled = on && !off };
-                            i.How = driver ? "Driver" : off || start == 3 ? "Service, when something asks for it" : delayed ? "Service, about two minutes after Windows starts" : "Service, when Windows starts";
+                            i.How = driver ? L.T("Driver") : off || start == 3 ? L.T("Service, when something asks for it") : delayed ? L.T("Service, about two minutes after Windows starts") : L.T("Service, when Windows starts");
                             string about = string.IsNullOrEmpty(dll) ? path : Usable(Environment.ExpandEnvironmentVariables(dll));
                             Facts(i, about);
                             i.Zone = driver ? (Microsoft(i) || i.Publisher.Length == 0 ? Zone.Windows : Zone.Hardware) : ZoneOf(i, about, Int(k, "LaunchProtected") > 0);
@@ -199,8 +199,8 @@ namespace Tmn
             string said = c == null ? null : Environment.ExpandEnvironmentVariables(c.InnerText.Trim()), exe = said == null ? null : said.IndexOf('"') >= 0 ? ExeOf(said) : Usable(said);   // some have the arguments in the same field
             // Task names often end in the person's account number.
             int sid = name.IndexOf("-S-1-", StringComparison.Ordinal); if (sid > 0) name = name.Substring(0, sid);
-            var i = new StartupItem { Id = "task|" + path, Name = name.Replace('_', ' ').Trim(), Path = exe, Command = c == null ? "Part of Windows" : (exe == null || said.Length > exe.Length + 2 ? said : "\"" + exe + "\"") + (a == null ? "" : " " + a.InnerText), NeedsAdmin = true, TryFirst = true, Enabled = enabled };
-            i.How = "Task, " + (logon ? "when you sign in" : boot ? "when Windows starts" : session ? "when you lock or unlock the PC" : time ? "on a schedule" : "when something happens on the PC");
+            var i = new StartupItem { Id = "task|" + path, Name = name.Replace('_', ' ').Trim(), Path = exe, Command = c == null ? L.T("Part of Windows") : (exe == null || said.Length > exe.Length + 2 ? said : "\"" + exe + "\"") + (a == null ? "" : " " + a.InnerText), NeedsAdmin = true, TryFirst = true, Enabled = enabled };
+            i.How = logon ? L.T("Task, when you sign in") : boot ? L.T("Task, when Windows starts") : session ? L.T("Task, when you lock or unlock the PC") : time ? L.T("Task, on a schedule") : L.T("Task, when something happens on the PC");
             Facts(i, exe);
             bool inside = exe != null && exe.StartsWith(WinDir, StringComparison.OrdinalIgnoreCase);
             i.Zone = windows || c == null || path.StartsWith(@"\Microsoft\XblGameSave", StringComparison.OrdinalIgnoreCase) ? Zone.Windows
@@ -228,7 +228,7 @@ namespace Tmn
             using (var root = Root(true))
             using (var k = root.OpenSubKey(Services + "\\" + name))
             {
-                if (k == null) throw new InvalidOperationException("That service is no longer installed.");
+                if (k == null) throw new InvalidOperationException(L.T("That service is no longer installed."));
                 bool trigger; using (var t = k.OpenSubKey("TriggerInfo")) trigger = t != null && t.SubKeyCount > 0;
                 using (var kept = root.CreateSubKey(Kept))
                 {

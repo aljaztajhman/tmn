@@ -1,5 +1,5 @@
 ﻿# Runs the UI tests side by side. Each part has its own copy of TMN and its own test program.
-param([string]$Shots, [string[]]$Parts = @('end', 'unsaved', 'polite', 'late', 'optimize', 'room', 'setups', 'helpers', 'beside', 'saving', 'actions', 'search', 'tabs', 'fence', 'newer', 'second', 'slow', 'open', 'update', 'load', 'past', 'pace', 'alarm', 'weight', 'startup'), [switch]$X86)
+param([string]$Shots, [string[]]$Parts = @('end', 'unsaved', 'polite', 'late', 'optimize', 'room', 'setups', 'helpers', 'beside', 'saving', 'actions', 'search', 'tabs', 'fence', 'newer', 'second', 'slow', 'open', 'update', 'load', 'past', 'back', 'pace', 'alarm', 'weight', 'startup'), [switch]$X86)
 if ($X86) {   # the same program, forced to run as 32-bit
   & "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe" "$PSScriptRoot\TMN.csproj" /nologo /v:q /t:Rebuild /p:PlatformTarget=x86 /p:OutputPath=build\x86\ /p:IntermediateOutputPath=build\x86obj\ | Where-Object { $_ -notmatch 'MSB3644|MSB3270' }
   if ($LASTEXITCODE) { exit 1 }

@@ -28,22 +28,27 @@ try {
       $row = Wait-For { Find-Ui $app $name }; Check 'the row is back' $row
     }
     'unsaved' {
-      $null = Start-Process $exe unsaved; $app = Start-Tmn 'Light'; Start-Sleep 1
+      # Its title says it isn't saved, and it asks when it is closed. However often End is pressed, the work must survive.
+      $null = Start-Process $exe 'dialog','"title:*Bled, winter"'; $app = Start-Tmn 'Light'; Start-Sleep 1
       Set-UiText (Wait-For { Find-Ui $app -Id Search }) $name
-      $end = Wait-For { Find-Ui $app "End: $name" }; Invoke-Ui $end
-      $ask = Wait-For { Find-Ui $app "Unsaved. End?: $name" }; Check 'asks first when there is unsaved work' ($ask -and (Get-Mine).Count -eq 1)
-      Invoke-Ui (Wait-For { Find-Ui $app $name }); Start-Sleep -Milliseconds 400; Shot 'asking'
-      Start-Sleep 7; Check 'takes no answer as no' ((Get-Mine).Count -eq 1 -and (Find-Ui $app "End: $name"))
-      $b = Wait-For { Find-Ui $app "End: $name" }; $gap = [Diagnostics.Stopwatch]::StartNew(); Press-Ui $b 2; $gap = $gap.ElapsedMilliseconds; $ask = Wait-For { Find-Ui $app "Unsaved. End?: $name" }
-      Start-Sleep -Milliseconds 500; Check "a double-click is not an answer ($gap ms)" ((Get-Mine).Count -eq 1); Start-Sleep 1; Invoke-Ui $ask
-      Check 'ends after the second press' (Wait-For { (Get-Mine).Count -eq 0 })
+      Press-Ui (Wait-For { Find-Ui $app "End: $name" }) 2; $show = Wait-For { Find-Ui $app "Show window: $name" }
+      Check 'End asks the program to close and says so' ($show -and (Wait-For { Find-Ui $app "$name wants to ask you something" }))
+      Shot 'asking'; foreach ($i in 1..3) { $b = Find-Ui $app "Show window: $name"; if ($b) { Invoke-Ui $b }; Start-Sleep -Milliseconds 900 }
+      Start-Sleep 4; Check 'more presses never end it' ((Get-Mine).Count -eq 1 -and (Find-Ui $app "Show window: $name"))
+      Invoke-Ui (Wait-For { Find-Ui $app 'Leave it open' }); Check 'it can be left open' ((Wait-For { Find-Ui $app "End: $name" }) -and (Get-Mine).Count -eq 1)
+      $null = [U]::Answer((Get-Mine)[0].Id, 2); Start-Sleep 7; Invoke-Ui (Wait-For { Find-Ui $app "End: $name" }); $null = Wait-For { Find-Ui $app "Show window: $name" }; Start-Sleep 1
+      Invoke-Ui (Wait-For { Find-Ui $app 'End without saving' }); Check 'only "End without saving" ends it' (Wait-For { (Get-Mine).Count -eq 0 })
+      # Frozen, so it can't ask any more. End must not throw the work away either.
+      $null = Start-Process $exe 'hang','"title:*Bled, winter"'; $stuck = Wait-For { Find-Ui $app 'Not responding' } 40; Check 'sees that it hangs' $stuck
+      Invoke-Ui (Wait-For { Find-Ui $app "End: $name" }); Check 'a frozen one with unsaved work is not ended' ((Wait-For { Find-Ui $app "$name has unsaved work" }) -and (Get-Mine).Count -eq 1); Shot 'stuck'
+      Start-Sleep 1; Invoke-Ui (Wait-For { Find-Ui $app 'End without saving' }); Check 'until that is what was asked for' (Wait-For { (Get-Mine).Count -eq 0 })
     }
     'polite' {
       $null = Start-Process $exe dialog; $app = Start-Tmn; Set-UiText (Wait-For { Find-Ui $app -Id Search }) $name
       Invoke-Ui (Wait-For { Find-Ui $app "End: $name" })
       Check 'waits when the program asks about unsaved work' ((Wait-For { Find-Ui $app 'Waiting for you' }) -and (Get-Mine).Count -eq 1); Shot 'asks'
       Start-Sleep 3; Check 'and does not force it' ((Get-Mine).Count -eq 1)
-      Invoke-Ui (Wait-For { Find-Ui $app "End now: $name" }); Check 'forces it when told to' (Wait-For { (Get-Mine).Count -eq 0 })
+      Invoke-Ui (Wait-For { Find-Ui $app 'End without saving' }); Check 'forces it when told to' (Wait-For { (Get-Mine).Count -eq 0 })
       $null = Start-Process $exe asks; $e = Wait-For { $x = Find-Ui $app "End: $name"; if ($x -and $x.Current.IsEnabled) { $x } } 10; Start-Sleep 1
       # Automation can hold on to a button whose row was just replaced, which a mouse can't. Only then is the press repeated:
       # a press that TMN itself loses leaves the same row behind, and still fails below.
@@ -51,16 +56,16 @@ try {
         $b = Wait-For { Find-Ui $app "End: $name" } 15
         if (-not $b) { "         (no End button on try $try; End now: $([bool](Find-Ui $app "End now: $name")), waiting: $([bool](Find-Ui $app 'Waiting for you')), row: $([bool](Find-Ui $app $name)), running: $((Get-Mine).Count))"; break }
         $id = $b.GetRuntimeId() -join '.'; $up = "$((Get-Mine | ForEach-Object { "started $([int]((Get-Date) - $_.StartTime).TotalMilliseconds) ms ago, window $($_.MainWindowHandle)" }))"; $gap = [Diagnostics.Stopwatch]::StartNew(); Press-Ui $b 2; $gap = "both sent after $($gap.ElapsedMilliseconds) ms, program $up"
-        if (Wait-For { Find-Ui $app "End now: $name" } 3) { break }
+        if (Wait-For { Find-Ui $app "Show window: $name" } 8) { break }
         $n = Find-Ui $app "End: $name"; if (-not $n -or -not $n.Current.IsEnabled -or ($n.GetRuntimeId() -join '.') -eq $id) { break }
         '         (the row was replaced during the press, pressing the new one)'
       }
       $seen = foreach ($k in 1..6) { $x = Find-Ui $app "End: $name"; "$(if ($x) { "End$(if (-not $x.Current.IsEnabled) { ' (off)' })" })$(if (Find-Ui $app "End now: $name") { 'End now' })$(if (Find-Ui $app 'Waiting for you') { ', waiting' })"; Start-Sleep -Milliseconds 500 }
       Check 'waits for a window that stays open, and a double-click changes nothing' ((Get-Mine).Count -eq 1); if ((Get-Mine).Count -ne 1) { "         ($gap)" }
-      $b = Wait-For { Find-Ui $app "End now: $name" }; if (-not $b) { "         ($gap; try $try; the row said: $($seen -join ' / '); toasts: $((Find-Ui $app -Id ToastText).Current.Name))" }
+      $b = Wait-For { Find-Ui $app 'End without saving' }; if (-not $b) { "         ($gap; try $try; the row said: $($seen -join ' / '); toasts: $((Find-Ui $app -Id ToastText).Current.Name))" }
       $id = $b.GetRuntimeId() -join '.'; Invoke-Ui $b; Start-Sleep 1
-      if ((Get-Mine).Count) { $n = Find-Ui $app "End now: $name"; "         (still there after 1 s; button now: $(if (-not $n) { 'gone' } elseif (($n.GetRuntimeId() -join '.') -eq $id) { 'the same one' } else { 'a new row' }))"; if ($n -and ($n.GetRuntimeId() -join '.') -ne $id) { Invoke-Ui $n } }
-      Check-Soon 'the second press ends it' { (Get-Mine).Count -eq 0 }
+      if ((Get-Mine).Count) { $n = Find-Ui $app 'End without saving'; "         (still there after 1 s; button now: $(if (-not $n) { 'gone' } elseif (($n.GetRuntimeId() -join '.') -eq $id) { 'the same one' } else { 'a new row' }))"; if ($n -and ($n.GetRuntimeId() -join '.') -ne $id) { Invoke-Ui $n } }
+      Check-Soon '"End without saving" ends it' { (Get-Mine).Count -eq 0 }
       Check 'lists it under Ended recently' (Wait-For { Find-Ui $app 'Ended recently' }); Start-Sleep 2; Shot 'recent'
     }
     'helpers' {
@@ -112,7 +117,7 @@ try {
       Invoke-Ui (Wait-For { Find-Ui $app 'Back to normal' }); Check 'puts it back' (Wait-For { "$((Get-Mine)[0].PriorityClass)" -eq 'Normal' })
       Invoke-Ui (Wait-For { Find-Ui $app 'Restart' }); Check 'restarts' (Wait-For { $m = Get-Mine; $m.Count -eq 1 -and $m[0].Id -ne $w.Id })
       Check-Soon 'selects it again once it is back' { $b = Find-Ui $app -Id DClose; $b -and $b.Current.IsEnabled }
-      Invoke-Ui (Wait-For { Find-Ui $app 'Close normally' }); Check 'closes normally' (Wait-For { (Get-Mine).Count -eq 0 })
+      Invoke-Ui (Wait-For { Find-Ui $app -Id DClose }); Check 'closes normally' (Wait-For { (Get-Mine).Count -eq 0 })
     }
     'second' {
       # While a program asks about saving, the person opens it a second time. Answering the first must not cost them the second.
@@ -217,13 +222,37 @@ try {
       $env:TMN_FACTS = 'free=2e9;size=5e11;days=23;saver=0;update=0'; $app = Start-Tmn; $env:TMN_FACTS = $null
       # Only a calm PC gets the facts. On a busy one there is something better to say.
       $calm = Wait-For { $t = Find-Ui $app -Id LoadTitle; if ($t -and $t.Current.Name -notmatch 'look') { $t.Current.Name } } 20
-      if ($calm -like 'Nothing is slowing*') { Check 'says what else to check when nothing is busy' (Wait-For { (Find-Ui $app 'Drive C: is almost full') -and (Find-Ui $app "Windows hasn$([char]0x2019)t restarted for 23 days") }); Shot 'facts' } else { "         (not calm, so no facts: $calm)" }
+      if ($calm -like 'Nothing is slowing*') { Check 'says what else to check when nothing is busy' (Wait-For { (Find-Ui $app -Id LoadWork).Current.Name -like 'Drive C: is almost full*' }); Shot 'facts' } else { "         (not calm, so no facts: $calm)" }
+      # Someone who looks at memory sees the processor as soon as that is the trouble. The order they chose stays.
+      function Shows($like) { @((Find-Ui $app -Id List).FindAll('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ControlTypeProperty), ([Windows.Automation.ControlType]::Text))) | Where-Object { $_.Current.Name -match $like }).Count -gt 2 }
+      function Footer { (Find-Ui $app -Id Footer).Current.Name }
+      Invoke-Ui (@($app.Win.FindAll('Descendants', (New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::ControlTypeProperty), ([Windows.Automation.ControlType]::Button)))) | Where-Object { $_.Current.Name -like 'Memory, *' })[0]; Check 'the rows show the reading that was pressed' (Wait-For { Shows '^[\d.,]+ [MG]B$' } 10); $sorted = Footer
       $null = Start-Process $exe hog; $title = Wait-For { $t = Find-Ui $app -Id LoadTitle; if ($t -and $t.Current.Name -notmatch 'look') { $t } } 20
       Check 'says in words how the PC is doing' $title; if ($title) { "         ($($title.Current.Name))" }
       function Beside { $all = @($app.Win.FindAll('Descendants', $mine)); $edge = (Find-Ui $app -Id LoadTitle).Current.BoundingRectangle.X; $all | Where-Object { $_.Current.BoundingRectangle.X -gt $edge -and -not [double]::IsInfinity($_.Current.BoundingRectangle.X) } | Select-Object -First 1 }
       $mine = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), "End: $name"
       $b = Wait-For { Beside } 30; Check 'names the program that uses the most' $b; Shot 'hog'
-      if ($b) { Invoke-Ui $b; Check 'End beside it ends it' (Wait-For { (Get-Mine).Count -eq 0 } 10); $after = Wait-For { $t = Find-Ui $app -Id LoadAfter; if ($t -and $t.Current.Name) { $t } } 30; if ($after) { "         ($($after.Current.Name))" }; Check 'and says whether it helped' ($after -and $after.Current.Name -like "After ending $name*"); Check 'and it leaves the list' (Wait-For { -not (Beside) } 25); Shot 'after' }
+      Check 'the rows show what is short' (Wait-For { Shows '^\d+%$' } 10); Check 'and are still sorted as before' ($sorted -match 'memory' -and (Footer) -eq $sorted)
+      if ($b) { Invoke-Ui (Wait-For { Beside } 30); Check 'End beside it ends it' (Wait-For { (Get-Mine).Count -eq 0 } 10); $after = Wait-For { $t = Find-Ui $app -Id LoadAfter; if ($t -and $t.Current.Name) { $t } } 30; if ($after) { "         ($($after.Current.Name))" }; Check 'and says whether it helped' ($after -and $after.Current.Name -like "*After ending $name*"); Check 'and it leaves the list' (Wait-For { -not (Beside) } 25); Shot 'after' }
+    }
+    'back' {
+      # A made-up week, with a video export between 14:00 and 15:12 every day. The chart is a slider over the minutes of the day.
+      $dir = "$env:TEMP\tmn-ui\b$([Guid]::NewGuid().ToString('N').Substring(0,6))"; New-Item -ItemType Directory -Force $dir | Out-Null; & "$PSScriptRoot\..\build\tests\Tests-x64.exe" make-past $dir
+      $null = Wait-For { (Get-ChildItem $dir -Filter past-*.dat).Count -ge 6 } 30; Start-Sleep 1
+      $app = Start-Tmn -Dir $dir; Invoke-Ui (Wait-For { Find-Ui $app 'Performance' })
+      function Chart { Wait-For { Find-Ui $app -Id PastChart } }; function Go-To([int]$minute) { (Chart).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue($minute) }
+      function Then-Has($n) { $l = Find-Ui $app $n; $l -and (Find-Ui $app -Id ThenTitle) }
+      Check 'shows today, up to now' (Wait-For { (Find-Ui $app -Id ThenTitle).Current.Name -match '^Today at ' } 20)
+      Invoke-Ui (Wait-For { Find-Ui $app 'Yesterday' }); Start-Sleep 1; Go-To 870
+      Check 'a click on a moment says what was running then' (Wait-For { (Find-Ui $app -Id ThenTitle).Current.Name -match '^Yesterday at ' -and (Then-Has 'My video export') } 15); Shot 'then'
+      Check 'with the numbers of that moment' ((Find-Ui $app -Id ThenText).Current.Name -match '^Processor [6-9]\d%, memory \d\d%')
+      Go-To 60; Check 'a night without TMN is a gap, not a zero' (Wait-For { (Find-Ui $app -Id ThenText).Current.Name -match 'watching at that moment' })
+      Go-To 600; Check 'another moment, other programs' (Wait-For { (Then-Has 'My browser') -and -not (Find-Ui $app 'My video export') })
+      Check 'the memory list is there' (Wait-For { Find-Ui $app 'Windows itself and drivers' })
+      # What it saw itself is written when it closes.
+      $before = (Get-ChildItem $dir -Filter past-*.dat | Measure-Object Length -Sum).Sum; Start-Sleep 62; Invoke-Ui (Find-Ui $app 'Forget all of it')
+      Check 'forgets when asked' (Wait-For { (Get-ChildItem $dir -Filter past-*.dat).Count -eq 0 -and (Find-Ui $app -Id PastNone).Current.Name -match '^Nothing yet' } 10)
+      Start-Sleep 5; [void]$app.CloseMainWindow(); Check 'and writes down what it sees from then on' ($app.WaitForExit(10000) -and @(Get-ChildItem $dir -Filter past-*.dat).Count -ge 1)
     }
     'past' {
       # A test program that really stops responding for a while must still be there when it has passed, with End for as long as it runs.
@@ -238,7 +267,7 @@ try {
       # Minimized, TMN looks less often but goes on watching.
       $look = $app.Win.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern); $look.SetWindowVisualState('Minimized'); Start-Sleep 7
       Stuck; Start-Sleep 11; $look.SetWindowVisualState('Normal'); Check-Soon 'watches while it is minimized' { (Entries).Count -eq 2 }; Shot 'two'
-      Invoke-Ui (Find-Ui $app 'Programs'); $e = Wait-For { $x = Find-Ui $app 'Earlier slowdowns'; if ($x -and -not $x.Current.IsOffscreen) { $x } } 25; Check 'points to it beside the verdict' $e
+      Invoke-Ui (Find-Ui $app 'Programs'); $e = Wait-For { $x = Find-Ui $app -Id EarlierButton; if ($x -and -not $x.Current.IsOffscreen) { $x } } 25; Check 'points to it beside the verdict' $e
       if ($e) { Invoke-Ui $e; Check 'and leads there' (Wait-For { $k = Find-Ui $app -Id KeepButton; $k -and -not $k.Current.IsOffscreen }) }
       $file = "$($app.Dir)\slowdowns.txt"; Check 'keeps them for next time' ((Get-Content $file | Where-Object { $_ -match '^S\tStuck' }).Count -eq 2)
       Press-Ui (Find-Ui $app -Id KeepButton); $keep = Wait-For { Find-Any $app 'Keep watching after I close the window' }; Invoke-Ui $keep; Check 'can keep watching when the window is closed' (Wait-For { (Get-Content "$($app.Dir)\settings.txt") -contains 'tray=1' })
@@ -246,12 +275,12 @@ try {
       Invoke-Ui (Find-Ui $app 'Clear the list'); Check 'forgets when asked' (Wait-For { (Entries).Count -eq 0 -and -not ((Get-Content $file) -match '^[SP]\t') })
     }
     'alarm' {
-      # Busy for a while with nobody looking. The message goes to a file: a test must not talk to the person at the PC.
+      # Busy for a while with nobody looking. Something else on this PC may be busier for a moment, and TMN rightly doesn't name the test then: hence the long wait. The message goes to a file: a test must not talk to the person at the PC.
       $env:TMN_ALARM = '15'; $app = Start-Tmn; $env:TMN_ALARM = $null; $said = "$($app.Dir)\alarm.txt"
       $m = @(1..([Environment]::ProcessorCount) | ForEach-Object { $p = Start-Process $exe burn -PassThru; $p.PriorityClass = 'Idle'; $p })
       Start-Sleep 40; Check 'says nothing while its window is open' (-not (Test-Path $said))
       $look = $app.Win.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern); $look.SetWindowVisualState('Minimized')
-      Check-Soon 'tells when nobody is looking' { Test-Path $said }; if (Test-Path $said) { "         ($(Get-Content $said))" } else { $all = ($m | ForEach-Object { $_.Refresh(); $_.TotalProcessorTime.TotalSeconds } | Measure-Object -Sum).Sum; $t = ((Get-Date) - $m[0].StartTime).TotalSeconds * [Environment]::ProcessorCount; "         (the test programs got $([int](100 * $all / $t))% of the processor; TMN wrote: $((Get-Content "$($app.Dir)\slowdowns.txt" -ErrorAction SilentlyContinue) -join ' / '))" }
+      Check 'tells when nobody is looking' (Wait-For { Test-Path $said } 90); if (Test-Path $said) { "         ($(Get-Content $said))" } else { $all = ($m | ForEach-Object { $_.Refresh(); $_.TotalProcessorTime.TotalSeconds } | Measure-Object -Sum).Sum; $t = ((Get-Date) - $m[0].StartTime).TotalSeconds * [Environment]::ProcessorCount; "         (the test programs got $([int](100 * $all / $t))% of the processor; TMN wrote: $((Get-Content "$($app.Dir)\slowdowns.txt" -ErrorAction SilentlyContinue) -join ' / '))" }
       Check 'names the program' ((Get-Content $said -ErrorAction SilentlyContinue) -match "^$name keeps the processor busy\|\d+% of the processor for "); Start-Sleep 15
       Check 'and only once' (@(Get-Content $said -ErrorAction SilentlyContinue).Count -eq 1); $m | ForEach-Object { $_.Kill() }; $look.SetWindowVisualState('Normal')
       Press-Ui (Wait-For { Find-Ui $app 'Settings' }); Start-Sleep 1; $sw = Wait-For { Find-Any $app 'Tell me what slows the PC down' }; Check 'can be switched off' $sw; if ($sw) { Invoke-Ui $sw }
@@ -310,8 +339,8 @@ try {
         $pill = Wait-For { Find-Ui $app "Need $keep" } 15; Check 'offers the open programs to choose from' $pill; Check 'nothing is listed before one is chosen' (-not (Line 'Win')); Shot 'choose'
         Invoke-Ui $pill; $null = Wait-For { Line 'Win' } 15
         Check 'would close the others' ((On 'Win') -eq 'On' -and (On 'Back') -eq 'On' -and (On 'Ask') -eq 'On'); Check 'but not one with unsaved work' ((On 'Text') -eq 'Off'); Check 'and never lists the chosen one' (-not (Line 'Keep'))
-        Check 'says what that frees' (Wait-For { (Find-Ui $app -Id OptSum).Current.Name -match 'Closes 3 programs that use' }); "         ($((Find-Ui $app -Id OptSum).Current.Name))"; Shot 'plan'
-        Invoke-Ui (Line 'Win'); Check 'leaves one open when told to' (Wait-For { (On 'Win') -eq 'Off' -and (Find-Ui $app -Id OptSum).Current.Name -match 'Closes 2' })
+        Check 'says what that frees' (Wait-For { (Find-Ui $app -Id OptSum).Current.Name -match '^Closing 3 programs frees ' }); "         ($((Find-Ui $app -Id OptSum).Current.Name))"; Shot 'plan'
+        Invoke-Ui (Line 'Win'); Check 'leaves one open when told to' (Wait-For { (On 'Win') -eq 'Off' -and (Find-Ui $app -Id OptSum).Current.Name -match '^Closing 2' })
         Invoke-Ui (Find-Ui $app 'Programs'); Invoke-Ui (Find-Ui $app 'Optimize'); Check 'and remembers it' (Wait-For { (On 'Win') -eq 'Off' -and (On 'Back') -eq 'On' } 10)
         Invoke-Ui (Line 'Win'); $null = Wait-For { (On 'Win') -eq 'On' }; Press-Ui (Find-Ui $app -Id OptButton)
         Check-Soon 'closes them' { (Up 'Win') -eq 0 -and (Up 'Back') -eq 0 }; Check 'one without a window could save first' (Test-Path $file)
@@ -389,7 +418,7 @@ try {
         $env:TMN_SIGNIN = (Get-Date).ToString('s'); $env:TMN_MEASURE = '40'; $env:TMN_NEWS = '10'; $null = Start-Process $exe hog; $app = Start-Tmn; $env:TMN_SIGNIN = $env:TMN_MEASURE = $env:TMN_NEWS = $null
         Invoke-Ui (Wait-For { Find-Ui $app 'Startup' }); $sw = Wait-For { Switch-Of $name } 25; Check 'lists a startup program' $sw
         Check 'says that it is measuring' (Wait-For { (Find-Ui $app -Id MeasureText).Current.Name -match 'is measuring' })
-        $cost = [Diagnostics.Stopwatch]::StartNew(); Check 'shows what it cost' (Wait-For { $s = Switch-Of $name; $s -and $s.Current.HelpText -match 'At sign-in: .* (s|min) of processor time' } 60); $sw = Switch-Of $name; "         (after $([int]$cost.Elapsed.TotalSeconds) s: $($sw.Current.HelpText) | $((Find-Ui $app -Id MeasureText).Current.Name) | test program used $([math]::Round((Get-Mine | Measure-Object CPU -Sum).Sum, 1)) s)"; Check 'says that it slows startup' (Find-Ui $app 'Slows startup'); Shot 'measured'
+        $cost = [Diagnostics.Stopwatch]::StartNew(); Check 'shows what it cost' (Wait-For { $s = Switch-Of $name; $s -and $s.Current.HelpText -match 'At sign-in: .* (s|min) of processor time' } 60); $sw = Switch-Of $name; "         (after $([int]$cost.Elapsed.TotalSeconds) s: $($sw.Current.HelpText) | $((Find-Ui $app -Id MeasureText).Current.Name) | test program used $([math]::Round((Get-Mine | Measure-Object CPU -Sum).Sum, 1)) s)"; Check 'says that it slows startup' (Find-Ui $app 'Slows your sign-in'); Shot 'measured'
         Invoke-Ui $sw; Check 'switches it off' (Wait-For { (State) -eq 3 }); Check 'says so' (Wait-For { Find-Ui $app "$name won$([char]0x2019)t start by itself any more." })
         Invoke-Ui (Wait-For { Find-Ui $app 'Undo' }); Check 'and takes it back' (Wait-For { (State) -eq 2 })
         # What it recommends, and what the next sign-in without it shows.

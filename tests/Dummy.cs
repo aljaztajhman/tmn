@@ -24,6 +24,8 @@ static class Dummy
         if (mode == "hog") { var b = new byte[1500 << 20]; for (int i = 0; i < b.Length; i += 4096) b[i] = 1; new Thread(() => { while (true) { } }) { IsBackground = true }.Start(); while (true) GC.KeepAlive(b); }
         if (mode == "launch") { Thread.Sleep(3000); Start(a[1], "sleep"); Thread.Sleep(-1); }
         if (mode == "burn") { while (true) { } }
+        // Works hard behind a window that says what it is doing.
+        if (mode == "work") { new Thread(() => { while (true) { } }) { IsBackground = true, Priority = ThreadPriority.Lowest }.Start(); mode = "window"; }
         if (mode == "memory") { var b = new byte[200 << 20]; for (int i = 0; i < b.Length; i += 4096) b[i] = 1; Thread.Sleep(-1); GC.KeepAlive(b); }
         if (mode == "lock") { var f = System.IO.File.Open(a[1], System.IO.FileMode.OpenOrCreate, System.IO.FileAccess.ReadWrite, System.IO.FileShare.None); Thread.Sleep(-1); GC.KeepAlive(f); }
         // The download page, in miniature: serves the files of one folder to this PC only.
@@ -44,11 +46,13 @@ static class Dummy
         if (mode == "tray") { Application.Run(new Tray(a[1])); return; }
         if (mode == "service") { System.ServiceProcess.ServiceBase.Run(new System.ServiceProcess.ServiceBase { ServiceName = "TmnQaRoom" }); return; }
         if (mode == "talk") { var c = new System.Net.Sockets.TcpClient(); c.Connect(System.Net.IPAddress.Loopback, int.Parse(a[1])); Thread.Sleep(-1); GC.KeepAlive(c); }
+        // Fetches one file over and over, slowly enough to be watched.
+        if (mode == "fetch") { System.Net.ServicePointManager.SecurityProtocol = (System.Net.SecurityProtocolType)3072; while (true) { using (var c = new System.Net.WebClient()) c.DownloadData(a[1]); Thread.Sleep(300); } }
         if (mode == "listen") { var l = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, int.Parse(a[1])); l.Start(); Thread.Sleep(-1); }
         if (mode == "late") { Thread.Sleep(12000); mode = "asks"; }   // no window at first, then one that stays open
         if (mode == "window" || mode == "unsaved" || mode == "hang" || mode == "asks" || mode == "dialog" || mode == "saves" || mode == "slow" || mode == "autosave")
         {
-            var form = new Form { Text = (mode == "unsaved" ? "*" : "") + "TMN test window", StartPosition = FormStartPosition.Manual, Location = new Point(40, 40), Size = new Size(320, 160), ShowInTaskbar = true };
+            var form = new Form { Text = (mode == "unsaved" ? "*" : "") + (a.Length > 1 && a[1].StartsWith("title:") ? a[1].Substring(6) : "TMN test window"), StartPosition = FormStartPosition.Manual, Location = new Point(40, 40), Size = new Size(320, 160), ShowInTaskbar = true };
             if (mode == "asks") form.FormClosing += (s, e) => e.Cancel = true;
             if (mode == "dialog") form.FormClosing += (s, e) => { e.Cancel = MessageBox.Show(form, "Save your changes?", "TMN test", MessageBoxButtons.YesNoCancel) == DialogResult.Cancel; };
             // Saves like a real program: the window goes first, the file is finished a while later.

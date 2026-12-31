@@ -44,7 +44,7 @@ namespace Tmn
             using (var leave = Signal(EventResetMode.AutoReset, "Local\\TMN-leave-" + scope + test))
             {
                 string card = "Local\\TMN-version-" + scope + test;
-                bool tried = !first && (Running(card) < Mine || Array.IndexOf(args, "--updated") >= 0);   // a copy that has just been updated asked for this
+                bool tried = !first && (Running(card) < Mine || Array.IndexOf(args, "--updated") >= 0 || Array.IndexOf(args, "--again") >= 0);   // a copy that has just been updated, or speaks another language now, asked for this
                 if (tried)
                 {
                     // This is a newer TMN than the one that is open. Showing the old window would look as if the update did nothing.
@@ -63,7 +63,7 @@ namespace Tmn
                 // .NET notes which code opening TMN needs, and prepares it on a second core next time.
                 try { Directory.CreateDirectory(Settings.Folder); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 System.Runtime.ProfileOptimization.SetProfileRoot(Settings.Folder); System.Runtime.ProfileOptimization.StartProfile("start.profile");
-                Settings.Load();
+                Settings.Load(); Speak();
                 bool quiet = Array.IndexOf(args, "--background") >= 0 && Settings.Tray;
                 Pacer.Hurry(!quiet);
                 MemoryMappedFile mark = null;
@@ -96,7 +96,7 @@ namespace Tmn
                 catch (Exception e)
                 {
                     Log.Write(e);
-                    MessageBox.Show("TMN couldn't start: " + e.Message + "\n\nDetails are in " + Settings.Folder + "\\errors.log", "TMN");
+                    MessageBox.Show(L.F("TMN couldn\u2019t start: {0}\n\nDetails are in {1}", e.Message, Settings.Folder + "\\errors.log"), "TMN");
                     return 1;
                 }
                 int code = app.Run();
@@ -129,7 +129,7 @@ namespace Tmn
                 Exception wrong = null;
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 app.DispatcherUnhandledException += (s, e) => { wrong = e.Exception; e.Handled = true; };
-                Settings.Load();
+                Settings.Load(); Speak();
                 app.Resources.MergedDictionaries.Add(Themes.Load("Theme.Dark"));
                 app.Resources.MergedDictionaries.Add(Themes.Load("Styles"));
                 Themes.Apply();
@@ -140,6 +140,8 @@ namespace Tmn
             }
             catch (Exception e) { Log.Write(e); return 1; }
         }
+
+        private static void Speak() { L.Choose((Elevated.IsAdmin ? null : Environment.GetEnvironmentVariable("TMN_LANGUAGE")) ?? Settings.Language); }
 
         /// <summary>This copy's version. The tests can pretend to be an older one.</summary>
         internal static readonly Version Mine = Clean(Elevated.IsAdmin ? null : Environment.GetEnvironmentVariable("TMN_AS"));
@@ -217,11 +219,10 @@ namespace Tmn
         {
             Func<double, Color> mix = t => Color.FromRgb((byte)(back.R + (ink.R - back.R) * t), (byte)(back.G + (ink.G - back.G) * t), (byte)(back.B + (ink.B - back.B) * t));
             var d = new ResourceDictionary();
-            foreach (string k in new[] { "Bg", "Panel", "Knob" }) d[k] = new SolidColorBrush(back);
-            foreach (string k in new[] { "Ink", "Ink2", "Ink3", "Line", "Thumb", "HeatText", "EndText" }) d[k] = new SolidColorBrush(ink);
-            foreach (string k in new[] { "Raised", "Hover" }) d[k] = new SolidColorBrush(mix(.15));
-            d["Selected"] = new SolidColorBrush(mix(.25)); d["Accent"] = new SolidColorBrush(link); d["Heat"] = new SolidColorBrush(Colors.Transparent);
-            d["End"] = new SolidColorBrush(Color.FromRgb(0xB0, 0x1E, 0x28)); d["EndHover"] = new SolidColorBrush(Color.FromRgb(0x90, 0x14, 0x1E));   // white text on both
+            foreach (string k in new[] { "Bg", "Panel", "Pop", "Knob", "Track" }) d[k] = new SolidColorBrush(back);
+            foreach (string k in new[] { "Ink", "Ink2", "Ink3", "Line", "Thumb", "HeatText", "EndText", "Fill" }) d[k] = new SolidColorBrush(ink);
+            foreach (string k in new[] { "Raised", "Hover", "End", "EndHover" }) d[k] = new SolidColorBrush(mix(.15));
+            d["Selected"] = new SolidColorBrush(mix(.25)); d["Accent"] = new SolidColorBrush(link); d["Heat"] = new SolidColorBrush(link); d["HeatEdge"] = new SolidColorBrush(ink);
             return d;
         }
     }
@@ -245,11 +246,11 @@ namespace Tmn
 
     internal static class Settings
     {
-        public static string Theme = "Auto", Sort = "Memory";
-        public static bool Top, Tray, SeenTray, Updates = true, Alarm = true;
+        public static string Theme = "Auto", Sort = "Cpu", Language = "";   // empty: English
+        public static bool Numbers, Top, Tray, SeenTray, Updates = true, Alarm = true;
         public static DateTime LastLook = DateTime.MinValue;   // when it last asked for a newer version, and which one it already told about
         public static string Told = "";
-        public static double Width = 1160, Height = 780;
+        public static double Width = 1240, Height = 780;
         public static string Folder { get { return (Elevated.IsAdmin ? null : Environment.GetEnvironmentVariable("TMN_SETTINGS")) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TMN"); } }
         private static string FilePath { get { return Path.Combine(Folder, "settings.txt"); } }
 
@@ -266,15 +267,17 @@ namespace Tmn
                     switch (k)
                     {
                         case "theme": if (v == "Auto" || v == "Light" || v == "Dark" || v == "Contrast") Theme = v; break;
-                        case "sort": if (Array.IndexOf(new[] { "Name", "Cpu", "Memory", "Gpu", "Io" }, v) >= 0) Sort = v; break;
+                        case "sort": if (Array.IndexOf(new[] { "Name", "Cpu", "Memory", "Gpu", "Io", "Net" }, v) >= 0) Sort = v; break;
+                        case "language": Language = v; break;
                         case "top": Top = v == "1"; break;
+                        case "numbers": Numbers = v == "1"; break;
                         case "tray": Tray = v == "1"; break;
                         case "updates": Updates = v != "0"; break;
                         case "alarm": Alarm = v != "0"; break;
                         case "told": Told = v; break;
                         case "lastlook": DateTime t; if (DateTime.TryParse(v, inv, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out t)) LastLook = t; break;
                         case "seentray": SeenTray = v == "1"; break;
-                        case "width": if (double.TryParse(v, System.Globalization.NumberStyles.Float, inv, out d) && d >= 400 && d < 20000) Width = d; break;
+                        case "width": if (double.TryParse(v, System.Globalization.NumberStyles.Float, inv, out d) && d >= 400 && d < 20000) Width = d == 1160 ? 1240 : d; break;   // 1160 was the size of a new window before there was a Network column
                         case "height": if (double.TryParse(v, System.Globalization.NumberStyles.Float, inv, out d) && d >= 300 && d < 20000) Height = d; break;
                     }
                 }
@@ -286,7 +289,7 @@ namespace Tmn
 
         // Two TMNs can be open, one of them as admin. Each writes only what was changed in it, or the last one closed would undo the other.
         private static string[] _last;
-        private static string[] Lines() { var inv = System.Globalization.CultureInfo.InvariantCulture; return new[] { "theme=" + Theme, "sort=" + Sort, "top=" + (Top ? 1 : 0), "tray=" + (Tray ? 1 : 0), "seentray=" + (SeenTray ? 1 : 0), "updates=" + (Updates ? 1 : 0), "alarm=" + (Alarm ? 1 : 0), "told=" + Told, "lastlook=" + LastLook.ToString("s", inv), "width=" + Width.ToString("0", inv), "height=" + Height.ToString("0", inv) }; }
+        private static string[] Lines() { var inv = System.Globalization.CultureInfo.InvariantCulture; return new[] { "theme=" + Theme, "language=" + Language, "sort=" + Sort, "top=" + (Top ? 1 : 0), "numbers=" + (Numbers ? 1 : 0), "tray=" + (Tray ? 1 : 0), "seentray=" + (SeenTray ? 1 : 0), "updates=" + (Updates ? 1 : 0), "alarm=" + (Alarm ? 1 : 0), "told=" + Told, "lastlook=" + LastLook.ToString("s", inv), "width=" + Width.ToString("0", inv), "height=" + Height.ToString("0", inv) }; }
         private static string[] Merge(string[] mine)
         {
             var res = (string[])mine.Clone();
