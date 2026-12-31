@@ -1,0 +1,53 @@
+/* one family for names and headings: Bahnschrift, which every Windows 10 and 11 has */
+#app{--din:Bahnschrift,"Barlow",var(--ui);
+--g:light-dark(#f0f2ee,#1b2420);--k:light-dark(#18211d,#eef0ea);--k2:light-dark(#4f5b55,#a9b5ae);--ln:light-dark(#cdd4ce,#36433d);--fill:light-dark(#8d9a93,#71807a);--hot:light-dark(#dc3f78,#ff8fab);--trk:light-dark(#dfe5e8,#28333a);--hov:light-dark(#e5e9e4,#222d28);--btn:light-dark(#fff,#2a3631);
+background:var(--g);color:var(--k);font-size:14px;line-height:1.4;display:flex;flex-direction:column}
+#app[data-pal=slate]{--g:light-dark(#eff2f4,#1b2329);--k:light-dark(#17222a,#eaeff1);--k2:light-dark(#4c5b65,#a7b4bb);--ln:light-dark(#ccd5da,#34424b);--fill:light-dark(#768691,#6d7f8a);--hot:light-dark(#f5b400,#ffd45c);--edge:light-dark(#8f6200,transparent);--trk:light-dark(#dfe5e8,#28333a);--hov:light-dark(#e4e9ec,#222c33);--btn:light-dark(#fff,#2a363e)}
+#app[data-pal=soot]{--g:light-dark(#f3f2f1,#232120);--k:light-dark(#211e1c,#f1eeec);--k2:light-dark(#5d5753,#b3aca7);--ln:light-dark(#d6d2cf,#423e3b);--fill:light-dark(#988f89,#807770);--hot:light-dark(#2459d6,#8db4ff);--trk:light-dark(#dfe5e8,#28333a);--hov:light-dark(#e9e7e5,#2b2826);--btn:light-dark(#fff,#34302e)}
+#app button{border:0;background:none;padding:0;text-align:left}
+#app .top{display:flex;align-items:center;gap:22px;height:52px;padding-left:24px;flex:none}
+#app .top>svg{width:24px;height:24px;flex:none}
+#app .tabs{display:flex;gap:22px}#app .tabs button{font:400 19px/1 var(--din);color:var(--k2);padding:10px 0;white-space:nowrap}#app .tabs button:hover{color:var(--k)}#app .tabs [aria-selected=true]{color:var(--k);font-weight:600}
+#app .find{margin-left:auto;width:clamp(120px,25vw,290px);height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--ln);background:var(--btn);color:var(--k2);cursor:text}#app .find input{flex:1;border:0;background:none;outline:0;padding:0;color:var(--k)}#app .find:focus-within{box-shadow:inset 0 0 0 2px var(--k)}#app .find input::placeholder{color:var(--k2)}
+#app .gl{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+#app .q{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px!important;border-radius:3px;color:var(--k);white-space:nowrap}#app .q:hover{background:var(--btn)!important}#app .q[aria-pressed=true]{background:var(--btn)!important;box-shadow:inset 0 0 0 1px var(--fill)}
+#app .top .cap{margin-left:0}
+/* the answer: the culprit's own row, opened up. Its height never changes */
+#app .ans{position:relative;height:172px;flex:none;padding:12px 24px 0;display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 16px;align-content:start}
+#app .ans .ic{width:48px;height:48px;margin-top:2px}
+#app h2{font:600 clamp(22px,2.7vw,30px)/1.12 var(--din);margin:0;letter-spacing:-.005em;text-wrap:balance}
+#app .ans p{margin:4px 0 0;color:var(--k2);font-size:15px;max-width:88ch}
+#app .ans .own{color:var(--k);margin-top:2px}#app .act{display:flex;gap:8px 10px;align-items:center;margin-top:13px;flex-wrap:wrap}#app .act span{color:var(--k2);margin-left:6px;max-width:64ch;line-height:1.3}
+#app .b{height:34px;padding:0 18px!important;border-radius:3px;font:600 15px/1 var(--din);background:var(--btn)!important;box-shadow:inset 0 0 0 1px var(--ln);white-space:nowrap}
+#app .b:hover{box-shadow:inset 0 0 0 1px var(--k)}#app .b.main{background:var(--k)!important;color:var(--g);box-shadow:none}
+#app .bar2{position:absolute;left:24px;right:24px;bottom:0;height:8px;background:var(--ln)}#app .bar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--fill)}#app .bar2 .hot{background:var(--hot);box-shadow:inset 0 0 0 1px var(--edge,transparent)}#app .bar2 .was{background:none;box-shadow:inset 0 0 0 1.5px var(--fill)}
+/* what the lines measure */
+#app .pick{display:flex;gap:2px 26px;padding:12px 24px 6px;flex:none;align-items:baseline;flex-wrap:wrap}
+#app .pick>button{color:var(--k2);white-space:nowrap;padding:3px 0;line-height:1}#app .pick b{font:500 18px/1 var(--din);margin-right:7px;font-variant-numeric:tabular-nums}#app .pick>button:hover{color:var(--k)}
+#app .pick>[aria-pressed=true]{color:var(--k)}#app .pick>[aria-pressed=true] b{font-size:29px;font-weight:600}
+#app .pick .r{margin-left:auto;display:flex;align-self:center}
+#app .list{flex:1;overflow:auto;padding:0 0 12px;scrollbar-width:thin;scrollbar-color:var(--fill) transparent}
+#app h3{font:600 17px/1 var(--din);margin:0;padding:16px 24px 5px;display:flex;gap:9px;align-items:baseline}#app h3 small{font:400 14px/1 var(--ui);color:var(--k2)}
+#app .act>.q:first-child{margin-left:-10px}#app .ans.bare{grid-template-columns:minmax(0,1fr)}#app h3{white-space:nowrap}#app h3 small{overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+#app .row{position:relative;display:grid;grid-template-columns:18px 24px minmax(0,168px) 96px 78px minmax(0,1fr);gap:0 12px;align-items:center;min-height:46px;padding:0 24px 4px}
+#app .row.all{grid-template-columns:18px 24px minmax(90px,168px) 96px repeat(5,minmax(60px,1fr));gap:0 12px}
+#app .row:hover{background:var(--hov)}
+#app .row .b{height:28px;padding:0 12px!important;text-align:left;font-size:14px;justify-self:start;min-width:52px;white-space:nowrap}#app .row:not(:hover):not(:focus-within):not(.hot) .b:not(.on){background:none!important;box-shadow:none;color:var(--k2)}#app .d.c{text-align:center}
+#app .ic{width:24px;height:24px;display:block}
+#app .n{font:500 17px/1.2 var(--din);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .v{text-align:right;font:500 16px/1 var(--din);font-variant-numeric:tabular-nums;white-space:nowrap}#app .v.o{color:var(--k2)}
+#app .d{color:var(--k2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .ln{position:absolute;left:24px;right:24px;bottom:0;height:4px}#app .row.all:not(.heads) .ln{box-shadow:inset 0 -1px 0 var(--ln)}#app .ln i{position:absolute;left:0;bottom:0;height:4px;background:var(--fill)}
+#app .hot .ln i{background:var(--hot);height:6px;box-shadow:inset 0 0 0 1px var(--edge,transparent)}#app .hot .v:not(.o),#app .hot .n{font-weight:700}
+#app .gone .n,#app .gone .ic{opacity:.55}#app .gone .ln i{background:none;box-shadow:inset 0 0 0 1px var(--fill)}
+#app .dim{opacity:.3}
+#app .chev{width:24px;height:32px;margin-left:-6px;display:grid;place-items:center;color:var(--k2)}#app .chev svg{transform:rotate(-90deg);width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6}#app .chev[aria-expanded=true] svg{transform:none}
+#app .more{padding:12px 24px 18px 88px;background:var(--hov);border-bottom:1px solid var(--ln);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px}#app .more p{margin:0 0 6px;max-width:60ch}#app .more .act{grid-column:1/-1;margin-top:6px}
+#app .link{text-decoration:underline;text-underline-offset:3px;padding:4px 0!important;white-space:nowrap}
+#app .foot{flex:none;display:flex;gap:6px 24px;align-items:center;min-height:42px;padding:4px 24px;color:var(--k2);border-top:1px solid var(--ln)}#app .foot .r{margin-left:auto;color:var(--k)}#app .foot{gap:6px 4px}#app .foot .r{margin-left:auto}
+#app .heads{color:var(--k2);min-height:26px}#app .heads:hover{background:none}#app .heads .v{font:400 13px/1 var(--ui)}
+#app .slowrow{grid-template-columns:44px 24px minmax(0,168px) 96px minmax(0,1fr)}#app .slowrow .t{font:500 16px/1 var(--din);color:var(--k2)}
+@media(max-width:900px){#app .tabs{gap:15px}#app .tabs button{font-size:17px}#app .top{gap:12px}#app .foot .hide{padding:0 6px!important}#app .foot span{display:none}#app .pick{column-gap:18px}#app .pick .hide{display:none}#app .row.all{gap:0 8px}}
+@media(max-width:700px){#app .top .cap,#app .find,#app .gear,#app .foot .hide{display:none}#app .top,#app .ans,#app .pick,#app h3,#app .row,#app .foot{padding-left:14px;padding-right:14px}#app .ln,#app .bar2{left:14px;right:14px}#app .row,#app .row.all{grid-template-columns:14px 24px minmax(0,1fr) 84px 58px;gap:0 8px}#app .row .d:not(.c),#app .row.all .v.o{display:none}#app .ans{height:240px;grid-template-columns:minmax(0,1fr)}#app .ans>.ic{display:none}#app .act span{margin:0}#app .more{padding-left:14px;grid-template-columns:1fr}#app .tabs{gap:13px}#app .tabs button{font-size:16px}#app .slowrow{grid-template-columns:40px 22px minmax(0,1fr) 84px}}
+
+#app .recent{position:absolute;right:16px;bottom:50px;width:min(360px,calc(100% - 32px));padding:10px 14px;border-radius:4px;background:var(--btn);box-shadow:0 0 0 1px var(--ln),0 12px 30px #0008}#app .recent>div{display:grid;grid-template-columns:22px minmax(0,1fr) 100px;gap:12px;align-items:center;min-height:42px}#app .recent .b{height:30px;padding:0!important;text-align:center;font-size:14px;box-shadow:inset 0 0 0 1px var(--fill)}
