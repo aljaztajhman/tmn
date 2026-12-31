@@ -1,6 +1,6 @@
 # Task Manager Next
 
-TMN for short: a task manager for Windows that holds still while you use it. Free and open source.
+Task Manager Next (TMN): fix what slows your Windows PC, see whether it helped, and undo it if you were wrong. Free, one file, no installer, MIT.
 
 ![The Programs page: "My video export is slowing this PC down", with Slow down and End beside it](docs/main.png)
 
